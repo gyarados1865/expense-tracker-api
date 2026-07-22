@@ -60,7 +60,7 @@ expense-tracker-api/
 ├── server.js
 ├── package.json
 └── README.md
-
+```
 
 ## What Each Folder Does
 
@@ -79,25 +79,25 @@ expense-tracker-api/
 2. Install dependencies:
    ```bash
    npm install
-   
+   ```
 3. Start the server:
    ```bash
    npm start
-   
+   ```
 4. Open the app in your browser:
-   
+   ```
    http://localhost:3000
-  
+   ```
 
 For development with auto-reload:
 ```bash
 npm run dev
-
+```
 
 ## API Endpoints
 
 Base URL:
-
+```
 http://localhost:3000/api
 ```
 
@@ -114,7 +114,7 @@ http://localhost:3000/api
 | GET | `/api/expenses/date/:date` | Filter expenses by date |
 | GET | `/api/expenses/search/:title` | Search expenses by title |
 | GET | `/api/expenses/summary` | Get expense summary statistics |
-```
+
 ## Example Request
 
 Create an expense:
@@ -122,7 +122,8 @@ Create an expense:
 ```bash
 curl -X POST http://localhost:3000/api/expenses \
   -H "Content-Type: application/json" \
-  -d '{"title":"Groceries","amount":2500,"category":"Food","paymentMethod":"Cash","date":"2026-07-22"}'```
+  -d '{"title":"Groceries","amount":2500,"category":"Food","paymentMethod":"Cash","date":"2026-07-22"}'
+```
 
 ## Example Response
 
@@ -135,10 +136,8 @@ curl -X POST http://localhost:3000/api/expenses \
   "paymentMethod": "Cash",
   "date": "2026-07-22"
 }
-
+```
 
 ## License
 
 This project is licensed under the ISC License.
-
-
