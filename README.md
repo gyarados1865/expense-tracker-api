@@ -1,4 +1,4 @@
-```markdown
+
 # Expense Tracker API
 
 A backend-first expense tracker API built with Node.js and Express. The project focuses on building a clean REST API for managing expenses, while the small frontend under the `public` folder is only a lightweight demo interface for visual interaction.
@@ -38,7 +38,7 @@ The application supports the following actions:
 - Lightweight HTML/CSS/JavaScript frontend demo
 
 ## Project Structure
-
+```
 
 expense-tracker-api/
 ├── config/
