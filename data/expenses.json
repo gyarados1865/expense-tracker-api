@@ -1,0 +1,26 @@
+[
+  {
+    "id": "1784714224989",
+    "title": "Utility",
+    "amount": 5000,
+    "category": "Utilities",
+    "paymentMethod": "Card",
+    "date": "2026-07-22"
+  },
+  {
+    "id": "1784714267611",
+    "title": "cake",
+    "amount": 2500,
+    "category": "Food",
+    "paymentMethod": "Cash",
+    "date": "2026-07-22"
+  },
+  {
+    "id": "1784714286693",
+    "title": "dinner",
+    "amount": 1200,
+    "category": "Food",
+    "paymentMethod": "Card",
+    "date": "2026-07-22"
+  }
+]

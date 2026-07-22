@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ExpenseTracker — Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><text y=%2218%22 font-size=%2218%22>💸</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ============ NAVBAR ============ -->
+<header class="navbar">
+  <div class="navbar-inner">
+    <div class="brand">
+      <span class="brand-icon">◆</span>
+      <span class="brand-name">Expense<span class="accent-text">Tracker</span></span>
+    </div>
+    <nav class="nav-links">
+      <a href="#dashboard" class="nav-link active" data-nav="dashboard">Dashboard</a>
+      <a href="#expenses" class="nav-link" data-nav="expenses">Expenses</a>
+      <a href="#log" class="nav-link" data-nav="log">Request Log</a>
+    </nav>
+    <div class="navbar-actions">
+      <span class="api-pill" title="All requests are same-origin, no CORS/Postman needed">
+        <span class="dot dot-live"></span> API: <code>/api/expenses</code>
+      </span>
+      <button class="btn btn-primary" id="openAddModalBtn">+ Add Expense</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="dashboard">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> Connected to local Express API</div>
+        <h1>Track every expense.<br/>Skip <span class="accent-text">Postman</span> entirely.</h1>
+        <p class="hero-sub">
+          A full dashboard for your Expense Tracker API — create, filter, search, and
+          delete expenses without writing a single request by hand. Every action here
+          is a real call to your backend, logged live on the right.
+        </p>
+        <div class="hero-cta-row">
+          <button class="btn btn-primary btn-lg" id="heroAddBtn">+ Add an expense</button>
+          <a href="#expenses" class="btn btn-ghost btn-lg">View all expenses ↓</a>
+        </div>
+
+        <div class="stat-row" id="summaryStats">
+          <div class="stat-card">
+            <div class="stat-value" id="statTotal">—</div>
+            <div class="stat-label">Total spent</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statCount">—</div>
+            <div class="stat-label">Transactions</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statAvg">—</div>
+            <div class="stat-label">Average expense</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statHigh">—</div>
+            <div class="stat-label">Highest expense</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-terminal" id="log">
+        <div class="terminal-window">
+          <div class="terminal-titlebar">
+            <span class="tl-dot tl-red"></span>
+            <span class="tl-dot tl-yellow"></span>
+            <span class="tl-dot tl-green"></span>
+            <span class="terminal-title">request-log</span>
+          </div>
+          <div class="terminal-body" id="terminalBody">
+            <div class="term-line term-muted">$ waiting for the dashboard to make its first request…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EXPENSES ============ -->
+  <section class="panel" id="expenses">
+    <div class="panel-inner">
+      <div class="panel-head">
+        <h2>All Expenses</h2>
+        <p class="panel-sub">Filter, search, and manage every expense stored in <code>data/expenses.json</code>.</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="field">
+          <label for="fSearch">Search by title</label>
+          <input type="text" id="fSearch" placeholder="e.g. Groceries" />
+        </div>
+        <div class="field">
+          <label for="fCategory">Category</label>
+          <input type="text" id="fCategory" list="categoryList" placeholder="e.g. Food" />
+          <datalist id="categoryList">
+            <option value="Food"></option>
+            <option value="Transport"></option>
+            <option value="Utilities"></option>
+            <option value="Entertainment"></option>
+            <option value="Health"></option>
+            <option value="Shopping"></option>
+            <option value="Rent"></option>
+            <option value="Other"></option>
+          </datalist>
+        </div>
+        <div class="field">
+          <label for="fPayment">Payment method</label>
+          <select id="fPayment">
+            <option value="">All methods</option>
+            <option value="Cash">Cash</option>
+            <option value="Card">Card</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+            <option value="Online">Online</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fDate">Date</label>
+          <input type="date" id="fDate" />
+        </div>
+        <div class="field field-actions">
+          <label>&nbsp;</label>
+          <div class="field-btn-row">
+            <button class="btn btn-secondary" id="applyFiltersBtn">Apply</button>
+            <button class="btn btn-ghost" id="clearFiltersBtn">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-note" id="filterNote" hidden>
+        Showing filtered results — pagination is disabled while a filter is active.
+      </div>
+
+      <div class="table-wrap">
+        <table class="expense-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Amount</th>
+              <th>Category</th>
+              <th>Payment</th>
+              <th>Date</th>
+              <th class="th-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="expenseTableBody">
+            <tr><td colspan="6" class="empty-cell">Loading expenses…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination" id="pagination">
+        <div class="page-size">
+          <label for="pageLimit">Rows per page</label>
+          <select id="pageLimit">
+            <option value="5">5</option>
+            <option value="10" selected>10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+          </select>
+        </div>
+        <div class="page-controls">
+          <button class="btn btn-ghost" id="prevPageBtn">← Prev</button>
+          <span class="page-info" id="pageInfo">Page 1</span>
+          <button class="btn btn-ghost" id="nextPageBtn">Next →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>ExpenseTracker Dashboard — talks directly to your local Express API on <code id="footerOrigin"></code></span>
+    </div>
+  </footer>
+</main>
+
+<!-- ============ ADD/EDIT MODAL ============ -->
+<div class="modal-overlay" id="modalOverlay" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">Add Expense</h3>
+      <button class="modal-close" id="modalCloseBtn" aria-label="Close">✕</button>
+    </div>
+    <form id="expenseForm" class="modal-form">
+      <input type="hidden" id="expenseId" />
+      <div class="form-row">
+        <label for="inpTitle">Title</label>
+        <input type="text" id="inpTitle" placeholder="e.g. Groceries" required />
+      </div>
+      <div class="form-row form-row-split">
+        <div>
+          <label for="inpAmount">Amount</label>
+          <input type="number" id="inpAmount" min="0.01" step="0.01" placeholder="0.00" required />
+        </div>
+        <div>
+          <label for="inpDate">Date</label>
+          <input type="date" id="inpDate" required />
+        </div>
+      </div>
+      <div class="form-row form-row-split">
+        <div>
+          <label for="inpCategory">Category</label>
+          <input type="text" id="inpCategory" list="categoryList" placeholder="e.g. Food" required />
+        </div>
+        <div>
+          <label for="inpPayment">Payment method</label>
+          <select id="inpPayment" required>
+            <option value="" disabled selected>Select…</option>
+            <option value="Cash">Cash</option>
+            <option value="Card">Card</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+            <option value="Online">Online</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-error" id="formError" hidden></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="cancelFormBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="submitFormBtn">Save expense</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ TOASTS ============ -->
+<div class="toast-stack" id="toastStack"></div>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
