@@ -1,6 +1,7 @@
-﻿# Expense Tracker API
+```markdown
+# Expense Tracker API
 
-A backend-first expense tracker API built with Node.js and Express. The project focuses on building a clean REST API for managing expenses, while the small frontend under the public folder is only a lightweight demo interface for visual interaction.
+A backend-first expense tracker API built with Node.js and Express. The project focuses on building a clean REST API for managing expenses, while the small frontend under the `public` folder is only a lightweight demo interface for visual interaction.
 
 ## Overview
 
@@ -38,7 +39,7 @@ The application supports the following actions:
 
 ## Project Structure
 
-`	ext
+
 expense-tracker-api/
 ├── config/
 │   └── constants.js
@@ -59,81 +60,73 @@ expense-tracker-api/
 ├── server.js
 ├── package.json
 └── README.md
-`
+
 
 ## What Each Folder Does
 
-- config/: Stores shared configuration values.
-- controllers/: Handles request logic and sends responses.
-- data/: Contains the JSON file used to store expense data persistently.
-- middleware/: Contains validation logic for incoming requests.
-- models/: Manages data access and persistence operations.
-- public/: Contains a small frontend demo for interacting with the API.
-- routes/: Defines the API routes and connects them to controllers.
-- server.js: Starts the Express server and mounts the API routes.
+- **config/** — Stores shared configuration values.
+- **controllers/** — Handles request logic and sends responses.
+- **data/** — Contains the JSON file used to store expense data persistently.
+- **middleware/** — Contains validation logic for incoming requests.
+- **models/** — Manages data access and persistence operations.
+- **public/** — Contains a small frontend demo for interacting with the API.
+- **routes/** — Defines the API routes and connects them to controllers.
+- **server.js** — Starts the Express server and mounts the API routes.
 
 ## Installation
 
 1. Clone the repository.
 2. Install dependencies:
-
-`ash
-npm install
-`
-
+   ```bash
+   npm install
+   
 3. Start the server:
-
-`ash
-npm start
-`
-
+   ```bash
+   npm start
+   
 4. Open the app in your browser:
-
-`	ext
-http://localhost:3000
-`
+   
+   http://localhost:3000
+  
 
 For development with auto-reload:
-
-`ash
+```bash
 npm run dev
-`
+
 
 ## API Endpoints
 
 Base URL:
 
-`	ext
 http://localhost:3000/api
-`
+```
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| GET | /api | Health check |
-| GET | /api/expenses | Get all expenses |
-| GET | /api/expenses/:id | Get one expense by ID |
-| POST | /api/expenses | Create a new expense |
-| PUT | /api/expenses/:id | Update an expense |
-| DELETE | /api/expenses/:id | Delete an expense |
-| GET | /api/expenses/category/:category | Filter expenses by category |
-| GET | /api/expenses/payment/:method | Filter expenses by payment method |
-| GET | /api/expenses/date/:date | Filter expenses by date |
-| GET | /api/expenses/search/:title | Search expenses by title |
-| GET | /api/expenses/summary | Get expense summary statistics |
-
+| GET | `/api` | Health check |
+| GET | `/api/expenses` | Get all expenses |
+| GET | `/api/expenses/:id` | Get one expense by ID |
+| POST | `/api/expenses` | Create a new expense |
+| PUT | `/api/expenses/:id` | Update an expense |
+| DELETE | `/api/expenses/:id` | Delete an expense |
+| GET | `/api/expenses/category/:category` | Filter expenses by category |
+| GET | `/api/expenses/payment/:method` | Filter expenses by payment method |
+| GET | `/api/expenses/date/:date` | Filter expenses by date |
+| GET | `/api/expenses/search/:title` | Search expenses by title |
+| GET | `/api/expenses/summary` | Get expense summary statistics |
+```
 ## Example Request
 
 Create an expense:
 
-`ash
+```bash
 curl -X POST http://localhost:3000/api/expenses \
   -H "Content-Type: application/json" \
-  -d '{"title":"Groceries","amount":2500,"category":"Food","paymentMethod":"Cash","date":"2026-07-22"}'
-`
+  -d '{"title":"Groceries","amount":2500,"category":"Food","paymentMethod":"Cash","date":"2026-07-22"}'```
 
 ## Example Response
 
-`json
+```json
 {
   "id": "1784400889073",
   "title": "Groceries",
@@ -142,8 +135,10 @@ curl -X POST http://localhost:3000/api/expenses \
   "paymentMethod": "Cash",
   "date": "2026-07-22"
 }
-`
+
 
 ## License
 
 This project is licensed under the ISC License.
+
+
