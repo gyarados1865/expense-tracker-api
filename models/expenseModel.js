@@ -1,158 +1,121 @@
-const fs = require("fs/promises");
-const path = require("path");
+const db = require("../db");
 
-const expensesFilePath = path.join(__dirname, "..", "data", "expenses.json");
+// Every function takes the id of the signed-in user first and only ever
+// touches that user's rows.
 
-// Ensure the JSON storage file exists before any read or write operation.
-async function ensureDataFile() {
-    try {
-        await fs.access(expensesFilePath);
-    } catch {
-        await fs.writeFile(expensesFilePath, "[]", "utf8");
-    }
-}
+const COLUMNS = `
+    id::text as id,
+    title,
+    amount::float8 as amount,
+    category,
+    payment_method as "paymentMethod",
+    to_char(date, 'YYYY-MM-DD') as date`;
 
-// Read expenses from disk so the API uses persistent storage.
-async function readExpenses() {
-    await ensureDataFile();
-
-    const fileData = await fs.readFile(expensesFilePath, "utf8");
-    if (!fileData.trim()) {
-        return [];
-    }
-
-    return JSON.parse(fileData);
-}
-
-// Write the latest array of expenses back to the JSON file.
-async function writeExpenses(expenses) {
-    await ensureDataFile();
-    await fs.writeFile(expensesFilePath, JSON.stringify(expenses, null, 2), "utf8");
+async function findExpenses(userId, condition = "true", params = []) {
+    const { rows } = await db.query(
+        `select ${COLUMNS} from expenses where user_id = $1 and ${condition} order by expenses.id`,
+        [userId, ...params]
+    );
+    return rows;
 }
 
 // Get all expenses, optionally paginated when query parameters are provided.
-async function getAllExpenses(options = {}) {
-    const expenses = await readExpenses();
+async function getAllExpenses(userId, options = {}) {
+    if (!options.page || !options.limit) {
+        return findExpenses(userId);
+    }
 
-    if (options.page && options.limit) {
-        const page = Number(options.page);
-        const limit = Number(options.limit);
+    const page = Math.floor(Number(options.page));
+    const limit = Math.floor(Number(options.limit));
+    const { rows } = await db.query("select count(*)::int as total from expenses where user_id = $1", [userId]);
+    const total = rows[0].total;
 
-        if (Number.isNaN(page) || Number.isNaN(limit) || page < 1 || limit < 1) {
-            return {
-                page: 1,
-                limit: expenses.length,
-                totalExpenses: expenses.length,
-                totalPages: expenses.length ? 1 : 0,
-                data: expenses
-            };
-        }
-
-        const startIndex = (page - 1) * limit;
-        const endIndex = startIndex + limit;
-        const paginatedExpenses = expenses.slice(startIndex, endIndex);
-
+    if (!Number.isSafeInteger(page) || !Number.isSafeInteger(limit) || page < 1 || limit < 1) {
         return {
-            page,
-            limit,
-            totalExpenses: expenses.length,
-            totalPages: Math.max(1, Math.ceil(expenses.length / limit)),
-            data: paginatedExpenses
+            page: 1,
+            limit: total,
+            totalExpenses: total,
+            totalPages: total ? 1 : 0,
+            data: await findExpenses(userId)
         };
     }
 
-    return expenses;
-}
-
-async function getExpenseById(id) {
-    const expenses = await readExpenses();
-    return expenses.find((expense) => expense.id === id);
-}
-
-async function getExpensesByCategory(category) {
-    const expenses = await readExpenses();
-    return expenses.filter((expense) => expense.category === category);
-}
-
-async function getExpensesByPaymentMethod(method) {
-    const expenses = await readExpenses();
-    return expenses.filter((expense) => expense.paymentMethod === method);
-}
-
-async function getExpensesByDate(date) {
-    const expenses = await readExpenses();
-    return expenses.filter((expense) => expense.date === date);
-}
-
-// Search expenses by title with case-insensitive partial matching.
-async function searchExpensesByTitle(title) {
-    const expenses = await readExpenses();
-    const normalizedTitle = title.toLowerCase();
-
-    return expenses.filter((expense) => expense.title.toLowerCase().includes(normalizedTitle));
-}
-
-async function getSummary() {
-    const expenses = await readExpenses();
-
-    if (expenses.length === 0) {
-        return {
-            totalExpenses: 0,
-            numberOfTransactions: 0,
-            highestExpense: null,
-            averageExpense: 0
-        };
-    }
-
-    const totalExpenses = expenses.reduce((sum, expense) => sum + expense.amount, 0);
-    const highestExpense = expenses.reduce((max, expense) => expense.amount > max.amount ? expense : max);
-
+    const { rows: data } = await db.query(
+        `select ${COLUMNS} from expenses where user_id = $1 order by expenses.id limit $2 offset $3`,
+        [userId, limit, Math.min((page - 1) * limit, Number.MAX_SAFE_INTEGER)]
+    );
     return {
-        totalExpenses,
-        numberOfTransactions: expenses.length,
-        highestExpense,
-        averageExpense: totalExpenses / expenses.length
+        page,
+        limit,
+        totalExpenses: total,
+        totalPages: Math.max(1, Math.ceil(total / limit)),
+        data
     };
 }
 
-async function addExpense(expense) {
-    const expenses = await readExpenses();
-    expenses.push(expense);
-    await writeExpenses(expenses);
+async function getExpenseById(userId, id) {
+    // Compared as text, so an id that isn't a number finds nothing.
+    const [expense] = await findExpenses(userId, "expenses.id::text = $2", [id]);
     return expense;
 }
 
-// Update an existing expense and persist the change.
-async function updateExpense(id, updatedExpenseData) {
-    const expenses = await readExpenses();
-    const expenseIndex = expenses.findIndex((expense) => expense.id === id);
-
-    if (expenseIndex === -1) {
-        return null;
-    }
-
-    expenses[expenseIndex] = {
-        ...expenses[expenseIndex],
-        ...updatedExpenseData,
-        id
-    };
-
-    await writeExpenses(expenses);
-    return expenses[expenseIndex];
+function getExpensesByCategory(userId, category) {
+    return findExpenses(userId, "category = $2", [category]);
 }
 
-// Delete an expense from storage and persist the updated list.
-async function deleteExpense(id) {
-    const expenses = await readExpenses();
-    const expenseIndex = expenses.findIndex((expense) => expense.id === id);
+function getExpensesByPaymentMethod(userId, method) {
+    return findExpenses(userId, "payment_method = $2", [method]);
+}
 
-    if (expenseIndex === -1) {
-        return null;
-    }
+function getExpensesByDate(userId, date) {
+    return findExpenses(userId, "to_char(date, 'YYYY-MM-DD') = $2", [date]);
+}
 
-    const [deletedExpense] = expenses.splice(expenseIndex, 1);
-    await writeExpenses(expenses);
-    return deletedExpense;
+// Search expenses by title with case-insensitive partial matching.
+// strpos treats % and _ as ordinary characters, unlike LIKE.
+function searchExpensesByTitle(userId, title) {
+    return findExpenses(userId, "strpos(lower(title), lower($2)) > 0", [title]);
+}
+
+async function getSummary(userId) {
+    const { rows } = await db.query(
+        `select coalesce(sum(amount), 0)::float8 as "totalExpenses",
+                count(*)::int as "numberOfTransactions",
+                coalesce(avg(amount), 0)::float8 as "averageExpense"
+         from expenses where user_id = $1`,
+        [userId]
+    );
+    const { rows: highest } = await db.query(
+        `select ${COLUMNS} from expenses where user_id = $1 order by expenses.amount desc, expenses.id limit 1`,
+        [userId]
+    );
+    return { ...rows[0], highestExpense: highest[0] || null };
+}
+
+async function addExpense(userId, { title, amount, category, paymentMethod, date }) {
+    const { rows } = await db.query(
+        `insert into expenses (user_id, title, amount, category, payment_method, date)
+         values ($1, $2, $3, $4, $5, $6) returning ${COLUMNS}`,
+        [userId, title, amount, category, paymentMethod, date]
+    );
+    return rows[0];
+}
+
+async function updateExpense(userId, id, { title, amount, category, paymentMethod, date }) {
+    const { rows } = await db.query(
+        `update expenses set title = $3, amount = $4, category = $5, payment_method = $6, date = $7
+         where user_id = $1 and expenses.id::text = $2 returning ${COLUMNS}`,
+        [userId, id, title, amount, category, paymentMethod, date]
+    );
+    return rows[0] || null;
+}
+
+async function deleteExpense(userId, id) {
+    const { rows } = await db.query(
+        `delete from expenses where user_id = $1 and expenses.id::text = $2 returning ${COLUMNS}`,
+        [userId, id]
+    );
+    return rows[0] || null;
 }
 
 module.exports = {
