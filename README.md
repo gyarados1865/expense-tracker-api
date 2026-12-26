@@ -1,6 +1,6 @@
 # <picture><source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg"><img src="docs/logo-light.svg" alt="ExpenseTracker" height="56"></picture>
 
-See where every rupee goes. ExpenseTracker has a website, a mobile app and a REST API, and every user has their own account.
+See where every rupee goes. ExpenseTracker has a website, a mobile app and a REST API, and every user has their own account. Try it at [expense-tracker-api-topaz.vercel.app](https://expense-tracker-api-topaz.vercel.app).
 
 ![The home page: this month against its budget, a calendar of spending, and totals by category and day](docs/home.png)
 
@@ -101,7 +101,7 @@ On Windows, `npx` fails if a parent folder has `&` in its name. Install the tool
 
 ## API
 
-Every request except the first two needs a signed-in user, and only ever reads or changes that user's expenses.
+Every request except the first two needs a signed-in user, and only ever reads or changes that user's expenses and budget. The admin addresses also need an admin.
 
 | Method | Address | What it does |
 | --- | --- | --- |
@@ -157,7 +157,7 @@ Three files in `public/js/` are shared, so a change there reaches every side:
 - `budget-rules.js`: how a month stands against its budget, for the website and the app
 - `categories.js`: the icon and colour of each category, for the website and the app
 
-The logo is in `public/icons.svg`. Its colours for the light and dark theme are set in `public/css/style.css`. Browser tabs use a simpler drawing of it, `public/wallet-icon.svg`. The pictures in `public/images/` are shared with the app.
+The logo is in `public/icons.svg`. Its colours for the light and dark theme are set in `public/css/style.css`. Browser tabs use a simpler drawing of it, `public/wallet-icon.svg`. The pictures in `public/images/` are shared with the app, except the turning wallet, which the app keeps in `mobile/assets/` as two smaller files.
 
 ## License
 

@@ -13,7 +13,7 @@
   "author": "",
   "license": "ISC",
   "type": "commonjs",
-  "description": "Expense tracker with accounts, an admin area and a REST API",
+  "description": "Expense tracker with accounts, a monthly budget, an admin area and a REST API",
   "dependencies": {
     "@better-auth/expo": "^1.7.32",
     "better-auth": "^1.7.32",
