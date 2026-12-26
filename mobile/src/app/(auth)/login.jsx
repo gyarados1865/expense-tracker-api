@@ -1,22 +1,12 @@
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
-import { GoogleIcon } from "../../components/Icon";
+import { GoogleButton } from "../../components/GoogleButton";
 import { SignInPage } from "../../components/SignInPage";
 import { Button, Field, FormProblem, LinkText } from "../../components/ui";
 import { ask, authClient } from "../../lib/auth-client";
-import { API_URL } from "../../lib/config";
 import rules from "../../lib/rules";
 import { useForm } from "../../lib/use-form";
 
 export default function Login() {
-  const [hasGoogle, setHasGoogle] = useState(false);
-  useEffect(() => {
-    fetch(`${API_URL}/api/sign-in-options`)
-      .then((response) => response.json())
-      .then((options) => setHasGoogle(Boolean(options.google)))
-      .catch(() => {}); // the button stays hidden
-  }, []);
-
   const form = useForm({
     initial: { email: "", password: "" },
     checks: { email: rules.checkEmail, password: (value) => (value ? null : "Enter your password") },
@@ -33,18 +23,9 @@ export default function Login() {
     },
   });
 
-  async function signInWithGoogle() {
-    form.setProblem("");
-    try {
-      await ask(authClient.signIn.social({ provider: "google", callbackURL: "/" }));
-    } catch (error) {
-      form.setProblem(error.message);
-    }
-  }
-
   return (
     <SignInPage title="Sign in">
-      {hasGoogle ? <Button label="Continue with Google" icon={<GoogleIcon />} onPress={signInWithGoogle} /> : null}
+      <GoogleButton />
       <Field label="Email" inputMode="email" autoCapitalize="none" autoComplete="email" autoCorrect={false} {...form.bind("email")} />
       <Field label="Password" secret autoCapitalize="none" autoComplete="current-password" onSubmitEditing={() => form.submit()} {...form.bind("password")} />
       <FormProblem message={form.problem} />

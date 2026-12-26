@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { GoogleButton } from "../../components/GoogleButton";
 import { SignInPage } from "../../components/SignInPage";
 import { Button, Field, FormProblem, LinkText, Text } from "../../components/ui";
 import { ask, authClient } from "../../lib/auth-client";
@@ -23,6 +24,7 @@ export default function SignUp() {
 
   return (
     <SignInPage title="Create an account">
+      <GoogleButton />
       <Field label="Name" autoComplete="name" {...form.bind("name")} />
       <Field label="Email" inputMode="email" autoCapitalize="none" autoComplete="email" autoCorrect={false} {...form.bind("email")} />
       <Field label="Password" secret autoCapitalize="none" autoComplete="new-password" hint={`At least ${rules.PASSWORD_MIN} characters, with a letter and a number`} {...form.bind("password")} />
