@@ -15,7 +15,8 @@ function niceStep(rough) {
 }
 
 function axisLabel(value, max) {
-  return max < 10000 || value === 0 ? formatNumber(value) : `${formatNumber(value / 1000)}K`;
+  if (max < 10000 || value === 0) return formatNumber(value);
+  return value >= 1000000 ? `${formatNumber(value / 1000000)}M` : `${formatNumber(value / 1000)}K`;
 }
 
 /**

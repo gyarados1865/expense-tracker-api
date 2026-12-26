@@ -14,8 +14,9 @@ function niceStep(rough) {
 }
 
 function axisLabel(value, max) {
-  if (max < 10000) return value.toLocaleString("en-PK");
-  return value === 0 ? "0" : `${(value / 1000).toLocaleString("en-PK")}K`;
+  if (max < 10000 || value === 0) return value.toLocaleString("en-PK");
+  if (value >= 1000000) return `${(value / 1000000).toLocaleString("en-PK")}M`;
+  return `${(value / 1000).toLocaleString("en-PK")}K`;
 }
 
 /** What the tooltip and screen readers say about a bar: the figure, then the rest. */
