@@ -45,10 +45,23 @@
 
   document.addEventListener("DOMContentLoaded", labelToggles);
   document.addEventListener("click", (event) => {
-    if (!event.target.closest("[data-theme-toggle]")) return;
+    const toggle = event.target.closest("[data-theme-toggle]");
+    if (!toggle) return;
     const next = root.dataset.theme === "dark" ? "light" : "dark";
     saveTheme(next);
-    if (document.startViewTransition) document.startViewTransition(() => apply(next));
-    else apply(next);
+    if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return apply(next);
+
+    // The new theme opens as a circle around the switch.
+    const box = toggle.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    root.classList.add("is-switching");
+    const change = document.startViewTransition(() => apply(next));
+    change.ready.then(() => root.animate(
+      { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+      { duration: 520, easing: "cubic-bezier(0.4, 0, 0.2, 1)", pseudoElement: "::view-transition-new(root)" }
+    )).catch(() => {}); // the page was hidden, so there was nothing to animate
+    change.finished.finally(() => root.classList.remove("is-switching"));
   });
 })();

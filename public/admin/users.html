@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/style.css" />
 <!-- Runs before the body so the saved theme is set on the first paint -->
 <script src="/js/theme.js"></script>
@@ -18,7 +18,7 @@
 
 <main class="page">
   <section aria-labelledby="pageTitle">
-    <div class="period">
+    <div class="page-head">
       <h1 id="pageTitle">Users</h1>
       <p class="note" id="peopleCount" role="status"></p>
     </div>
@@ -62,7 +62,7 @@
 <dialog class="dialog" id="manageDialog" aria-labelledby="manageTitle">
   <div class="dialog-head">
     <h2 id="manageTitle"></h2>
-    <button type="button" class="btn btn-icon btn-bare" data-close aria-label="Close" autofocus>
+    <button type="button" class="btn btn-icon" data-close aria-label="Close" autofocus>
       <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-close"/></svg>
     </button>
   </div>
@@ -81,6 +81,7 @@
 
 <script src="/js/format.js"></script>
 <script src="/js/api.js"></script>
+<script src="/js/categories.js"></script>
 <script src="/js/ui.js"></script>
 <script src="/js/shell.js"></script>
 <script src="/js/admin-users.js"></script>

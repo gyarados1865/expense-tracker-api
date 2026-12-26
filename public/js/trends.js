@@ -35,7 +35,7 @@ function rankedTotals(field, rows, earlierRows) {
   return [...totals]
     .map(([name, value]) => {
       const before = sum(earlierRows.filter((row) => row[field] === name));
-      return { name, value: roundMoney(value), note: before ? changeText(value, before) : "" };
+      return { name, value: roundMoney(value), note: before ? changeText(value, before) : "", hasDot: field === "category" };
     })
     .sort((a, b) => b.value - a.value);
 }
@@ -130,7 +130,7 @@ async function load() {
   } catch (error) {
     byId("content").hidden = true;
     byId("loadError").hidden = false;
-    byId("loadError").replaceChildren(...emptyMessage(
+    byId("loadError").replaceChildren(...emptyMessage(null,
       error.isNetworkError ? "Can't reach the server" : "Couldn't load your trends",
       error.isNetworkError ? "Check your connection, then try again" : error.message,
       button("Try again", load)));

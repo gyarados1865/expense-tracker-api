@@ -7,27 +7,28 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/style.css" />
 <!-- Runs before the body so the saved theme is set on the first paint -->
 <script src="/js/theme.js"></script>
 </head>
 <body>
 
-<header class="topbar" id="topbar" data-page="book"></header>
+<header class="topbar" id="topbar" data-page="home"></header>
 
 <main class="page">
 
   <!-- ============ OVERVIEW ============ -->
-  <section id="overview" aria-labelledby="periodTitle">
-    <div class="period">
-      <h1 id="periodTitle">Loading</h1>
-      <div class="period-controls">
-        <div class="stepper" id="monthStepper">
-          <button type="button" class="btn btn-icon" id="prevMonthBtn" aria-label="Previous month">
+  <section id="overview" class="home-grid" aria-labelledby="periodTitle">
+
+    <div class="hero on-lime" id="hero">
+      <div class="hero-bar">
+        <div class="month">
+          <button type="button" class="btn btn-icon btn-solid" id="prevMonthBtn" aria-label="Previous month">
             <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-left"/></svg>
           </button>
-          <button type="button" class="btn btn-icon" id="nextMonthBtn" aria-label="Next month">
+          <h1 id="periodTitle">Loading</h1>
+          <button type="button" class="btn btn-icon btn-solid" id="nextMonthBtn" aria-label="Next month">
             <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-right"/></svg>
           </button>
         </div>
@@ -36,50 +37,74 @@
           <button type="button" id="periodAllBtn" aria-pressed="false">All time</button>
         </div>
       </div>
-    </div>
 
-    <div class="overview-grid">
-      <div class="card account">
-        <div class="account-text">
+      <div class="hero-main">
+        <div class="hero-figure">
           <p class="label" id="totalLabel">Spent</p>
-          <p class="account-figure"><span class="double-rule" id="statTotal">Rs 0</span></p>
+          <p class="figure" id="statTotal">Rs 0</p>
           <p class="note" id="totalNote"></p>
         </div>
-
-        <div class="khata" id="khata"></div>
+        <div class="wallet" id="wallet" aria-hidden="true"></div>
       </div>
 
-      <dl class="card account-lines">
+      <div class="budget" id="budget" hidden>
+        <div class="budget-head">
+          <p><b class="budget-percent" id="budgetPercent"></b> <span id="budgetText"></span></p>
+          <button type="button" class="btn btn-solid" id="budgetBtn"></button>
+        </div>
+        <div class="budget-bar" id="budgetBar" role="img"><i id="budgetFill"></i><span class="budget-today" id="budgetToday"><span>Today</span></span></div>
+        <div class="budget-foot"><span id="budgetLeft"></span><span id="budgetDaily"></span></div>
+      </div>
+    </div>
+
+    <div class="tiles" id="tiles" role="group" aria-label="Add an expense by category"></div>
+
+    <div class="card calendar-card" id="calendarCard">
+      <div class="panel-head">
+        <h2>Calendar</h2>
+        <p class="note" id="calendarNote"></p>
+      </div>
+      <div class="calendar" id="calendar" role="group" aria-label="Days of the month"></div>
+      <div class="day-panel" id="dayPanel" aria-live="polite"></div>
+    </div>
+
+    <div class="card gauge-card">
+      <h2>By category</h2>
+      <div class="gauge" id="gauge">
+        <div class="gauge-text"><p class="label" id="gaugeNote"></p><p class="gauge-figure" id="gaugeFigure"></p></div>
+      </div>
+      <div class="switcher" id="switcher">
+        <button type="button" class="btn btn-icon" id="prevCategoryBtn" aria-label="Previous category">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-left"/></svg>
+        </button>
+        <button type="button" class="switcher-name" id="categoryBtn" aria-pressed="false"></button>
+        <button type="button" class="btn btn-icon btn-go" id="nextCategoryBtn" aria-label="Next category">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-right"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="card panel statistic">
+      <h2 id="chartTitle">Spending by day</h2>
+      <div class="chart" id="chart" role="group" aria-labelledby="chartTitle"></div>
+      <dl class="numbers">
         <div><dt>Entries</dt><dd id="statCount">0</dd></div>
         <div><dt>Average entry</dt><dd id="statAvg">Rs 0</dd></div>
         <div><dt>Highest entry</dt><dd id="statHigh">None</dd></div>
         <div><dt id="lastLineLabel">All time</dt><dd id="lastLineValue">Rs 0</dd></div>
       </dl>
-
-      <div class="card panel">
-        <h2 id="chartTitle">Spending by day</h2>
-        <div class="chart" id="chart" role="group" aria-labelledby="chartTitle"></div>
-      </div>
-
-      <div class="card panel">
-        <h2 id="categoriesTitle">By category</h2>
-        <ul class="categories" id="categories" aria-labelledby="categoriesTitle"></ul>
-      </div>
     </div>
   </section>
 
   <!-- ============ EXPENSES ============ -->
   <section id="expenses" aria-labelledby="expensesTitle">
-    <h2 id="expensesTitle" tabindex="-1">Expenses</h2>
+    <h2 class="section-title" id="expensesTitle" tabindex="-1">Expenses</h2>
 
     <form class="filters" id="filters" role="search" aria-label="Filter expenses">
       <div class="search-field">
         <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-search"/></svg>
         <input class="control" type="search" id="fSearch" placeholder="Search titles" aria-label="Search titles" autocomplete="off" />
       </div>
-      <select class="control" id="fCategory" aria-label="Category">
-        <option value="">All categories</option>
-      </select>
       <select class="control" id="fPayment" aria-label="Payment method">
         <option value="">All payments</option>
         <option>Cash</option>
@@ -89,9 +114,10 @@
       </select>
       <input class="control" type="date" id="fDate" aria-label="Date" />
       <button type="button" class="btn btn-quiet" id="clearFiltersBtn" hidden>Clear filters</button>
+      <div class="chips chips-scroll" id="categoryChips" role="group" aria-label="Category"></div>
     </form>
 
-    <div class="card ledger-card" id="ledgerCard" aria-live="off">
+    <div class="card ledger-card" id="ledgerCard">
       <table class="ledger" id="ledger" role="table" aria-labelledby="expensesTitle">
         <thead role="rowgroup">
           <tr role="row">
@@ -139,44 +165,70 @@
   <form id="expenseForm">
     <div class="dialog-head">
       <h2 id="dialogTitle">Add expense</h2>
-      <button type="button" class="btn btn-icon btn-bare" data-close aria-label="Close">
+      <button type="button" class="btn btn-icon" data-close aria-label="Close">
         <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-close"/></svg>
       </button>
     </div>
     <div class="dialog-body">
       <input type="hidden" id="expenseId" />
-      <label class="form-field form-field-wide">
+      <label class="amount-field">
+        <span class="sr-only">Amount in rupees</span>
+        <span aria-hidden="true">Rs</span>
+        <input type="number" id="inpAmount" min="0.01" step="0.01" inputmode="decimal" placeholder="0" required />
+      </label>
+      <label class="form-field">
         Title
         <input class="control" type="text" id="inpTitle" placeholder="Groceries" autocomplete="off" required />
       </label>
-      <label class="form-field">
-        Amount in rupees
-        <input class="control" type="number" id="inpAmount" min="0.01" step="0.01" inputmode="decimal" placeholder="0" required />
-      </label>
-      <label class="form-field">
-        Date
-        <input class="control" type="date" id="inpDate" required />
-      </label>
-      <label class="form-field">
-        Category
-        <input class="control" type="text" id="inpCategory" list="categoryList" placeholder="Food" autocomplete="off" required />
-      </label>
-      <datalist id="categoryList"></datalist>
-      <label class="form-field">
-        Payment
-        <select class="control" id="inpPayment" required>
-          <option value="" disabled selected>Choose one</option>
-          <option>Cash</option>
-          <option>Card</option>
-          <option>Bank Transfer</option>
-          <option>Online</option>
-        </select>
-      </label>
+      <div class="form-field">
+        <label for="inpCategory">Category</label>
+        <div class="chips" id="categoryPicks" role="group" aria-label="Pick a category"></div>
+        <input class="control" type="text" id="inpCategory" placeholder="Or type your own" autocomplete="off" required />
+      </div>
+      <fieldset class="form-field">
+        <legend>Payment</legend>
+        <div class="chips" id="paymentPicks"></div>
+      </fieldset>
+      <div class="form-field">
+        <label for="inpDate">Date</label>
+        <div class="chips date-picks">
+          <button type="button" class="chip" data-days-ago="0">Today</button>
+          <button type="button" class="chip" data-days-ago="1">Yesterday</button>
+          <input class="control" type="date" id="inpDate" required />
+        </div>
+      </div>
       <p class="form-error" id="formError" role="alert" hidden></p>
     </div>
     <div class="dialog-actions">
       <button type="button" class="btn" data-close>Cancel</button>
       <button type="submit" class="btn btn-primary" id="submitFormBtn">Add expense</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ============ BUDGET ============ -->
+<dialog class="dialog dialog-small" id="budgetDialog" aria-labelledby="budgetTitle">
+  <form id="budgetForm">
+    <div class="dialog-head">
+      <h2 id="budgetTitle">Monthly budget</h2>
+      <button type="button" class="btn btn-icon" data-close aria-label="Close">
+        <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-close"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <label class="amount-field">
+        <span class="sr-only">Budget in rupees</span>
+        <span aria-hidden="true">Rs</span>
+        <input type="number" id="inpBudget" min="1" step="any" inputmode="decimal" placeholder="0" required />
+      </label>
+      <input class="slider" type="range" id="budgetSlider" min="0" aria-label="Budget in rupees" />
+      <div class="chips" id="budgetPicks"></div>
+      <p class="note" id="budgetPreview" role="status"></p>
+      <p class="form-error" id="budgetError" role="alert" hidden></p>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-quiet" id="removeBudgetBtn">Remove budget</button>
+      <button type="submit" class="btn btn-primary" id="saveBudgetBtn">Save budget</button>
     </div>
   </form>
 </dialog>
@@ -198,8 +250,10 @@
 
 <script src="/js/format.js"></script>
 <script src="/js/api.js"></script>
-<script src="/js/khata.js"></script>
+<script src="/js/categories.js"></script>
+<script src="/js/budget-rules.js"></script>
 <script src="/js/ui.js"></script>
+<script src="/js/wallet.js"></script>
 <script src="/js/shell.js"></script>
 <script src="/js/charts.js"></script>
 <script src="/js/app.js"></script>

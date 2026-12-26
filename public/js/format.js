@@ -114,3 +114,11 @@ function icon(name) {
   svg.append(use);
   return svg;
 }
+
+function logo() {
+  const node = icon("");
+  node.setAttribute("class", "logo");
+  node.setAttribute("viewBox", "0 0 3142 531");
+  node.firstChild.setAttribute("href", "/icons.svg#logo");
+  return node;
+}

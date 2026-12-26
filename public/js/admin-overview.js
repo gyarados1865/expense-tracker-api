@@ -12,7 +12,6 @@ const MEASURES = {
 const NEWEST_SHOWN = 6;
 
 const state = { activity: null, users: [], months: 6, measure: "signups" };
-createKhata(byId("khata"), "All books");
 const wholeNumber = (value) => value.toLocaleString("en-PK", { maximumFractionDigits: 0 });
 
 function renderChart() {
@@ -65,7 +64,7 @@ async function load() {
   } catch (error) {
     byId("content").hidden = true;
     byId("loadError").hidden = false;
-    byId("loadError").replaceChildren(...emptyMessage(
+    byId("loadError").replaceChildren(...emptyMessage(null,
       error.isNetworkError ? "Can't reach the server" : "Couldn't load the overview", error.message, button("Try again", load)));
   }
 }

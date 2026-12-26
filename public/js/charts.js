@@ -1,7 +1,7 @@
 /**
  * charts.js
- * The bar chart and the ranked list. Both only draw what they are given and
- * report clicks back; the page scripts own the data.
+ * The bar chart, calendar, gauge and ranked list. They only draw what they are
+ * given and report clicks back; the page scripts own the data.
  */
 
 const SHOWN_CATEGORIES = 6;
@@ -128,15 +128,15 @@ function renderBarChart(root, { bars, selected, highlight, emptyText, onSelect, 
   if (focusedKey) root.querySelector(`[data-key="${CSS.escape(focusedKey)}"]`)?.focus();
 }
 
-function categoryContent({ name, value, note }, highest) {
+function categoryContent({ name, value, note, hasDot }, highest) {
   return [
-    h("span", { class: "truncate" }, name, note ? h("span", { class: "category-note" }, note) : null),
+    h("span", { class: "truncate" }, hasDot ? categoryName(name) : name, note ? h("span", { class: "category-note" }, note) : null),
     h("span", { class: "category-value" }, formatNumber(value)),
     h("span", { class: "category-track" }, h("i", { style: `width:${(value / highest) * 100}%` })),
   ];
 }
 
-/** totals: [{ name, value, note }], highest first */
+/** totals: [{ name, value, note, hasDot }], highest first */
 function renderCategories(root, { totals, selected, onSelect }) {
   if (!totals.length) {
     root.replaceChildren(h("li", { class: "chart-empty" }, "Nothing to compare yet"));
@@ -168,4 +168,114 @@ function renderCategories(root, { totals, selected, onSelect }) {
       : [])
   );
   if (hadFocus) root.querySelector(`[data-name="${CSS.escape(hadFocus)}"]`)?.focus();
+}
+
+// ------------------------------------------------------------ calendar
+
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+/**
+ * One month as round days. days is a Map of date to { value, count }; those
+ * with spending are filled. Every day can be chosen.
+ */
+function renderCalendar(root, { monthKey, days, selected, today, onSelect }) {
+  const [year, month] = monthKey.split("-").map(Number);
+  const dayCount = new Date(year, month, 0).getDate();
+  const firstColumn = (new Date(year, month - 1, 1).getDay() + 6) % 7; // the week starts on Monday
+  const hadFocus = root.contains(document.activeElement);
+  const dates = Array.from({ length: dayCount }, (_, index) => `${monthKey}-${String(index + 1).padStart(2, "0")}`);
+  const entry = selected || (dates.includes(today) ? today : dates[0]);
+
+  const cells = dates.map((date, index) => {
+    const spent = days.get(date);
+    const name = formatDate(date, { weekday: "short", day: "numeric", month: "long" }).replace(",", "");
+    const cell = h("button", {
+      type: "button",
+      class: `day${spent ? " is-spent" : ""}${date === today ? " is-today" : ""}`,
+      style: `${index ? "" : `grid-column-start:${firstColumn + 1};`}--i:${index}`,
+      "data-date": date,
+      "aria-label": spent ? `${name}, ${formatMoney(spent.value)}, ${countEntries(spent.count)}` : `${name}, nothing spent`,
+      "aria-pressed": String(date === selected),
+      tabindex: date === entry ? 0 : -1,
+      onclick: () => onSelect(date),
+    }, String(index + 1));
+    if (spent) cell.append(h("span", { class: "day-tip", "aria-hidden": "true" }, formatMoney(spent.value)));
+    return cell;
+  });
+
+  const grid = h("div", { class: "days" }, cells);
+  grid.addEventListener("keydown", (event) => {
+    const by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key];
+    const next = cells[cells.indexOf(document.activeElement) + by];
+    if (!by) return;
+    event.preventDefault();
+    if (!next) return;
+    cells.forEach((cell) => cell.setAttribute("tabindex", cell === next ? 0 : -1));
+    next.focus();
+  });
+
+  const before = root.dataset.month;
+  root.dataset.month = monthKey;
+  root.replaceChildren(
+    h("div", { class: "weekdays", "aria-hidden": "true" }, WEEKDAYS.map((name) => h("span", {}, name))), grid);
+  if (hadFocus) grid.querySelector('[tabindex="0"]').focus();
+  if (before && before !== monthKey && canAnimate()) {
+    const side = before < monthKey ? 24 : -24;
+    grid.animate([{ transform: `translateX(${side}px)`, opacity: 0 }, { transform: "none", opacity: 1 }],
+      { duration: 360, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+  }
+}
+
+// ------------------------------------------------------------ gauge
+
+const GAUGE = { width: 240, height: 128, centreX: 120, centreY: 122, outer: 108, inner: 68, gap: 0.075 };
+
+/** A slice of the half ring, between two angles measured from the left end. */
+function slicePath(from, to) {
+  const point = (radius, angle) =>
+    `${(GAUGE.centreX - radius * Math.cos(angle)).toFixed(2)} ${(GAUGE.centreY - radius * Math.sin(angle)).toFixed(2)}`;
+  return `M${point(GAUGE.outer, from)}A${GAUGE.outer} ${GAUGE.outer} 0 0 1 ${point(GAUGE.outer, to)}`
+    + `L${point(GAUGE.inner, to)}A${GAUGE.inner} ${GAUGE.inner} 0 0 0 ${point(GAUGE.inner, from)}Z`;
+}
+
+/** slices: [{ name, value }], highest first. Only the chosen one is coloured. */
+function renderGauge(root, { slices, selected, onSelect }) {
+  const svgNs = "http://www.w3.org/2000/svg";
+  const total = slices.reduce((sum, slice) => sum + slice.value, 0);
+  const svg = document.createElementNS(svgNs, "svg");
+  svg.setAttribute("viewBox", `0 0 ${GAUGE.width} ${GAUGE.height}`);
+  svg.setAttribute("aria-hidden", "true"); // the switch below the gauge says the same
+
+  // A slice too thin to see still gets a sliver, and the others make room for it.
+  const least = 0.05;
+  const room = Math.PI - GAUGE.gap * (slices.length - 1);
+  const sizes = slices.map((slice) => Math.max(slice.value / total, least));
+  const scale = room / sizes.reduce((sum, size) => sum + size, 0);
+  let angle = 0;
+  const paths = (slices.length ? slices : [{ name: null }]).map((slice, index) => {
+    const size = slices.length ? sizes[index] * scale : Math.PI;
+    const path = document.createElementNS(svgNs, "path");
+    path.setAttribute("d", slicePath(angle, angle + size));
+    path.setAttribute("class", slice.name === selected && slice.name !== null ? "slice is-on" : "slice");
+    path.style.setProperty("--i", index);
+    if (slice.name !== null) {
+      path.dataset.name = slice.name;
+      path.style.setProperty("--color", categoryLook(slice.name).color);
+      path.addEventListener("click", () => onSelect(slice.name));
+    }
+    angle += size + GAUGE.gap;
+    return path;
+  });
+  svg.append(...paths);
+
+  // The same slices stay in place so that a new choice can fade in.
+  const shape = slices.map((slice) => `${slice.name}:${slice.value}`).join();
+  const old = root.querySelector("svg");
+  if (old && root.dataset.shape === shape) {
+    old.querySelectorAll(".slice").forEach((path) => path.classList.toggle("is-on", path.dataset.name === selected));
+    return;
+  }
+  root.dataset.shape = shape;
+  if (old) old.replaceWith(svg);
+  else root.prepend(svg);
 }

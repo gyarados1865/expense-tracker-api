@@ -1,12 +1,13 @@
-# ExpenseTracker
+# <picture><source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg"><img src="docs/logo-light.svg" alt="ExpenseTracker" height="56"></picture>
 
-An expense tracker drawn like a khata, the red account book. It has a website, a mobile app and a REST API, and every user has their own account.
+See where every rupee goes. ExpenseTracker has a website, a mobile app and a REST API, and every user has their own account.
 
-![The book: this month's total, spending by day and by category](docs/book.png)
+![The home page: this month against its budget, a calendar of spending, and totals by category and day](docs/home.png)
 
 ## What it does
 
-- **Book.** Add, edit, delete and search expenses, month by month or all time.
+- **Home.** This month against your budget, a calendar that shows the days you spent on, and totals by category. Add, edit, delete and search expenses.
+- **Budget.** Set one amount for the month and see what is left, in total and for each day.
 - **Trends.** Spending over 6, 12 or 24 months, by category and by payment method.
 - **Accounts.** Sign up with an email and password, a one-time code or Google. New users don't wait for approval.
 - **Admin area.** Sign-ups, activity and totals, and tools to make someone an admin or block them. Admins see each user's totals, never their entries.
@@ -16,9 +17,9 @@ An expense tracker drawn like a khata, the red account book. It has a website, a
 | --- | --- |
 | ![Trends in the dark theme](docs/trends.png) | ![The admin list of users](docs/admin.png) |
 
-The mobile app has the same book, trends, account, themes and admin area.
+The mobile app has the same pages, themes and admin area.
 
-![The mobile app: book, trends and the dark theme](docs/app.png)
+![The mobile app: home, trends and the dark theme](docs/app.png)
 
 ## Run it on your computer
 
@@ -150,7 +151,13 @@ An expense looks like this. `paymentMethod` is one of Cash, Card, Bank Transfer 
 | `db/`, `scripts/` | The database connection, its tables and the import |
 | `config/` | Settings and shared limits |
 
-`public/js/account-rules.js` holds the rules for names, emails and passwords. The website, the server and the app all use that one file.
+Three files in `public/js/` are shared, so a change there reaches every side:
+
+- `account-rules.js`: the rules for names, emails and passwords, for the website, the server and the app
+- `budget-rules.js`: how a month stands against its budget, for the website and the app
+- `categories.js`: the icon and colour of each category, for the website and the app
+
+The logo is in `public/icons.svg`. Its colours for the light and dark theme are set in `public/css/style.css`.
 
 ## License
 

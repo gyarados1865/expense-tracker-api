@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/style.css" />
 <!-- Runs before the body so the saved theme is set on the first paint -->
 <script src="/js/theme.js"></script>
@@ -18,37 +18,35 @@
 
 <main class="page">
   <section aria-labelledby="pageTitle">
-    <div class="period">
+    <div class="page-head">
       <h1 id="pageTitle">Overview</h1>
-      <div class="period-controls">
-        <div class="segmented" role="group" aria-label="Period">
-          <button type="button" data-months="6" aria-pressed="true">6 months</button>
-          <button type="button" data-months="12" aria-pressed="false">12 months</button>
-          <button type="button" data-months="24" aria-pressed="false">24 months</button>
-        </div>
+      <div class="segmented" role="group" aria-label="Period">
+        <button type="button" data-months="6" aria-pressed="true">6 months</button>
+        <button type="button" data-months="12" aria-pressed="false">12 months</button>
+        <button type="button" data-months="24" aria-pressed="false">24 months</button>
       </div>
     </div>
 
     <div class="card empty" id="loadError" hidden></div>
 
     <div class="overview-grid" id="content" hidden>
-      <div class="card account">
-        <div class="account-text">
+      <div class="card panel on-lime people-panel">
+        <div>
           <p class="label">Users</p>
-          <p class="account-figure"><span class="double-rule" id="users">0</span></p>
+          <p class="figure" id="users">0</p>
           <p class="note" id="usersNote"></p>
         </div>
-        <div class="khata" id="khata"></div>
+        <img src="/images/coins.webp" alt="" width="579" height="501" />
       </div>
 
-      <dl class="card account-lines">
+      <dl class="card lines">
         <div><dt>New this month</dt><dd id="newUsers">0</dd></div>
         <div><dt>Active this month</dt><dd id="activeUsers">0</dd></div>
         <div><dt>Entries, all time</dt><dd id="entries">0</dd></div>
         <div><dt>Recorded, all time</dt><dd id="amount">Rs 0</dd></div>
       </dl>
 
-      <div class="card panel">
+      <div class="card panel panel-chart">
         <div class="panel-head">
           <h2 id="chartTitle">Sign-ups by month</h2>
           <div class="segmented" role="group" aria-label="Measure">
@@ -76,7 +74,7 @@
 
 <script src="/js/format.js"></script>
 <script src="/js/api.js"></script>
-<script src="/js/khata.js"></script>
+<script src="/js/categories.js"></script>
 <script src="/js/ui.js"></script>
 <script src="/js/shell.js"></script>
 <script src="/js/charts.js"></script>

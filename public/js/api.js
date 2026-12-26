@@ -1,7 +1,7 @@
 /**
  * api.js
- * Thin wrapper around fetch() for the routes in routes/expenses.js and
- * routes/admin.js. The sign-in routes are in forms.js.
+ * Thin wrapper around fetch() for the routes in routes/expenses.js,
+ * routes/budget.js and routes/admin.js. The sign-in routes are in forms.js.
  */
 
 const API_BASE = "/api";
@@ -54,6 +54,18 @@ const AccountAPI = {
   /** GET /api/me */
   me() {
     return apiRequest("GET", "/me");
+  },
+};
+
+const BudgetAPI = {
+  /** GET /api/budget  { amount }, where null means there is none */
+  get() {
+    return apiRequest("GET", "/budget");
+  },
+
+  /** PUT /api/budget */
+  set(amount) {
+    return apiRequest("PUT", "/budget", { amount });
   },
 };
 

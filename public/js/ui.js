@@ -1,6 +1,6 @@
 /**
  * ui.js
- * Small pieces the signed-in pages share: messages, dialogs, counting figures.
+ * Small pieces the pages share: messages, dialogs, categories, counting figures.
  */
 
 const byId = (id) => document.getElementById(id);
@@ -9,8 +9,10 @@ function button(label, onclick) {
   return h("button", { type: "button", class: "btn", onclick }, label);
 }
 
-function emptyMessage(title, text, ...buttons) {
+/** picture is a file name in /images, or null. */
+function emptyMessage(picture, title, text, ...buttons) {
   return [
+    picture ? h("img", { class: "empty-picture", src: `/images/${picture}.webp`, alt: "" }) : null,
     h("p", { class: "empty-title" }, title),
     text ? h("p", { class: "note" }, text) : null,
     buttons.length ? h("div", { class: "empty-actions" }, buttons) : null,
@@ -18,7 +20,7 @@ function emptyMessage(title, text, ...buttons) {
 }
 
 function showToast(message, type = "done") {
-  const toast = h("div", { class: `toast toast-${type}` }, type === "error" ? icon("alert") : null, message);
+  const toast = h("div", { class: `toast toast-${type}` }, icon(type === "error" ? "alert" : "check"), message);
   byId("toasts").append(toast);
   setTimeout(() => {
     toast.classList.add("is-leaving");
@@ -42,12 +44,23 @@ function wireDialogs() {
   });
 }
 
+/** "Food" with its coloured dot. */
+function categoryName(name) {
+  return [h("i", { class: "dot", style: `background:${categoryLook(name).color}`, "aria-hidden": "true" }), String(name)];
+}
+
+function categoryIcon(name) {
+  const node = icon(categoryLook(name).icon);
+  return h("span", { class: "round-icon", "aria-hidden": "true" }, node);
+}
+
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const canAnimate = () => !reducedMotion.matches && !document.hidden;
 
 /** Counts a figure from the value it shows now to the new one. */
 function tweenFigure(node, target, format = formatMoney) {
   const from = Number(node.dataset.value || 0);
+  node.style.setProperty("--chars", format(target).length); // a long figure is set smaller
   node.dataset.value = target;
   cancelAnimationFrame(Number(node.dataset.frame || 0));
   clearTimeout(Number(node.dataset.timer || 0));

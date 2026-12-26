@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-  <rect x="2" y="1" width="16" height="18" rx="3" fill="#9b2d20"/>
-  <path d="M6 9.25h8M6 11.75h8" stroke="#fff" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <rect width="1000" height="1000" rx="230" fill="#111214"/>
+  <g transform="translate(138 222) scale(1.05)"><path fill="none" d="M664 268H512.5a54.5 54.5 0 0 0 0 109H664Z"/><path fill="#cef62e" fill-rule="evenodd" d="M78 236.5V136.6A31 31 0 0 1 100 106.9L447 1.3A31 31 0 0 1 487 31V82.5L208 113H598a44 44 0 0 1 44 44V215.5H516a13.25 13.25 0 0 0 0 26.5H665a25 25 0 0 1 25 25V378a25 25 0 0 1-25 25H561a13.25 13.25 0 0 0 0 26.5H642V487a44 44 0 0 1-44 44H193a37 37 0 0 1 0-74H300a36.75 36.75 0 0 0 0-73.5H37a36.75 36.75 0 0 1 0-73.5H196a36.75 36.75 0 0 0 0-73.5ZM664 268H512.5a54.5 54.5 0 0 0 0 109H664Z"/><circle cx="512" cy="322.5" r="22.5" fill="#cef62e"/></g>
 </svg>

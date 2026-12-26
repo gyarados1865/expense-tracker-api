@@ -37,7 +37,7 @@ function userRow(user) {
     h("td", { class: "col-amount" }, h("span", {}, formatNumber(user.total), h("span", { class: "person-entries" }, countEntries(user.entries)))),
     h("td", { class: "col-actions" }, h("div", { class: "row-actions" },
       h("button", {
-        type: "button", class: "btn btn-icon btn-bare", "data-id": user.id, "aria-label": `Manage ${user.name || user.email}`,
+        type: "button", class: "btn btn-icon", "data-id": user.id, "aria-label": `Manage ${user.name || user.email}`,
         onclick: () => openManage(user),
       }, icon("edit"))))
   );
@@ -55,8 +55,8 @@ function render() {
   if (users.length) return;
 
   byId("peopleEmpty").replaceChildren(...(state.loadError
-    ? emptyMessage(state.loadError.isNetworkError ? "Can't reach the server" : "Couldn't load the users", state.loadError.message, button("Try again", load))
-    : state.loaded ? emptyMessage("Nobody matches", null, button("Show everyone", showEveryone)) : emptyMessage("Loading users")));
+    ? emptyMessage(null, state.loadError.isNetworkError ? "Can't reach the server" : "Couldn't load the users", state.loadError.message, button("Try again", load))
+    : state.loaded ? emptyMessage("magnifier", "Nobody matches", null, button("Show everyone", showEveryone)) : emptyMessage(null, "Loading users")));
 }
 
 function showEveryone() {

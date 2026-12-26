@@ -7,31 +7,46 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/style.css" />
 <!-- Runs before the body so the saved theme is set on the first paint -->
 <script src="/js/theme.js"></script>
 </head>
 <body class="sign-in-page">
 
-<button type="button" class="btn btn-icon btn-bare theme-corner" data-theme-toggle aria-label="Switch theme">
+<button type="button" class="btn btn-icon theme-corner" data-theme-toggle aria-label="Switch theme">
   <svg class="icon icon-sun" aria-hidden="true"><use href="/icons.svg#i-sun"/></svg>
   <svg class="icon icon-moon" aria-hidden="true"><use href="/icons.svg#i-moon"/></svg>
 </button>
 
 <main class="sign-in">
+  <a class="brand" href="/login" aria-label="ExpenseTracker">
+    <svg class="logo" viewBox="0 0 3142 531" aria-hidden="true"><use href="/icons.svg#logo"/></svg>
+  </a>
   <div class="sign-in-form">
-    <a class="brand" href="/login"><img src="/favicon.svg" alt="" width="20" height="20" /> ExpenseTracker</a>
     <!-- js/sign-in.js draws the form for this page here -->
     <div id="view" data-start="signup"></div>
   </div>
-  <div class="sign-in-art" aria-hidden="true"><div class="khata" id="khata"></div></div>
+  <div class="sign-in-art on-lime" aria-hidden="true">
+    <p class="art-line" id="artLine">See where every rupee goes</p>
+    <div class="art-stage" id="artStage">
+      <div class="art-piece art-coin-2" style="--depth: -14; --late: 240ms; --lean: -40deg"><img src="/images/coin-ink.webp" alt="" width="243" height="280" /></div>
+      <div class="art-piece art-receipt" style="--depth: 10; --late: 160ms"><img src="/images/receipt.webp" alt="" width="420" height="720" /></div>
+      <div class="art-piece art-main" id="artMain" style="--depth: 6"></div>
+      <div class="art-piece art-coin-1" style="--depth: 26; --late: 320ms; --lean: 40deg"><img src="/images/coin-ink.webp" alt="" width="243" height="280" /></div>
+    </div>
+    <div class="art-meter">
+      <p><span>Spent</span><span>Left</span></p>
+      <div class="budget-bar"><i></i></div>
+    </div>
+  </div>
 </main>
 
 <script src="/js/format.js"></script>
 <script src="/js/account-rules.js"></script>
-<script src="/js/khata.js"></script>
 <script src="/js/forms.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/js/wallet.js"></script>
 <script src="/js/sign-in.js"></script>
 </body>
 </html>

@@ -8,6 +8,12 @@ function savedMessage() {
   return { node, show: (text) => { node.textContent = text; } };
 }
 
+function showProfile({ name, email }) {
+  byId("profileName").textContent = name || email;
+  byId("email").textContent = name ? email : "";
+  byId("initial").textContent = (name || email).trim().charAt(0).toUpperCase();
+}
+
 function showName(user) {
   const saved = savedMessage();
   const { form } = createForm({
@@ -16,7 +22,7 @@ function showName(user) {
     onSubmit: async ({ name }) => {
       saved.show("");
       await authRequest("/update-user", { name: name.trim() });
-      await showTopbar();
+      showProfile(await showTopbar());
       saved.show("Name saved");
     },
   });
@@ -49,16 +55,17 @@ function showPassword(user, hasPassword) {
 }
 
 async function init() {
+  createWallet(byId("wallet"));
   const user = await showTopbar();
-  byId("email").textContent = user.email;
+  showProfile(user);
   showName(user);
   const methods = await authRequest("/list-accounts", null, "GET");
-  const names = { credential: "Password", google: "Google" };
-  byId("methods").textContent = [...methods.map(({ providerId }) => names[providerId] || providerId), "Code by email"].join(", ");
+  const names = { credential: "a password", google: "Google" };
+  byId("methods").textContent = [...methods.map(({ providerId }) => names[providerId] || providerId), "a code by email"].join(", ").replace(/, (?=[^,]*$)/, " or ");
   showPassword(user, methods.some(({ providerId }) => providerId === "credential"));
 }
 
 init().catch((error) => {
   byId("content").replaceChildren(h("div", { class: "card empty" },
-    ...emptyMessage("Couldn't load your account", error.message, button("Try again", () => window.location.reload()))));
+    ...emptyMessage(null, "Couldn't load your account", error.message, button("Try again", () => window.location.reload()))));
 });

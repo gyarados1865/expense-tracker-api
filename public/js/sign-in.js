@@ -6,14 +6,56 @@
  */
 
 const RESEND_WAIT_SECONDS = 60;
-const DEFAULT_LABEL = "ExpenseTracker";
+const HEADLINE = "See where every rupee goes";
 
-const view = document.getElementById("view");
-const book = createKhata(document.getElementById("khata"), DEFAULT_LABEL);
+const view = byId("view");
 const query = new URLSearchParams(window.location.search);
 let options = { google: false, codesInTerminal: false };
 
-function showView(title, intro, ...content) {
+// ------------------------------------------------------------ the lime panel
+
+/** The object in the middle of the panel: the wallet, or a picture that fits the step. */
+const art = (() => {
+  let shown = null;
+  let wallet = null;
+
+  return {
+    show(name) {
+      if (name === shown) return;
+      shown = name;
+      if (name === "wallet") {
+        const root = h("div", { class: "wallet" });
+        byId("artMain").replaceChildren(root);
+        wallet = createWallet(root);
+      } else {
+        byId("artMain").replaceChildren(h("img", { src: `/images/${name}.webp`, alt: "" }));
+      }
+    },
+
+    /** Drops a coin into the wallet on the way in. Never holds anyone up for long. */
+    async enter() {
+      art.show("wallet");
+      await Promise.race([wallet.drop(), new Promise((resolve) => setTimeout(resolve, 1200))]);
+    },
+  };
+})();
+
+/** The pieces drift a little with the pointer, the near ones further. */
+function followPointer() {
+  const stage = byId("artStage");
+  window.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse" || !canAnimate()) return;
+    stage.style.setProperty("--x", ((event.clientX / window.innerWidth) * 2 - 1).toFixed(3));
+    stage.style.setProperty("--y", ((event.clientY / window.innerHeight) * 2 - 1).toFixed(3));
+  }, { passive: true });
+}
+
+// ------------------------------------------------------------ building views
+
+/** picture is what the lime panel shows with the form: "wallet", "envelope" or "padlock". */
+function showView(picture, title, intro, ...content) {
+  art.show(picture);
+  byId("artLine").textContent = HEADLINE;
   view.replaceChildren(h("h1", {}, title), intro ? h("p", { class: "sign-in-intro" }, intro) : "", ...content.filter(Boolean));
   view.querySelector("input:not([value]), input[value='']")?.focus();
 }
@@ -55,7 +97,7 @@ function nextPage() {
 }
 
 async function enter() {
-  await book.open();
+  await art.enter();
   window.location.replace(nextPage());
 }
 
@@ -108,7 +150,7 @@ function showCodeView({ email, type, back }) {
     otp.input.value = otp.input.value.replace(/\D/g, "");
     if (otp.input.value.length === AccountRules.CODE_LENGTH) form.requestSubmit();
   });
-  showView("Enter your code", sentTo(email), form,
+  showView("envelope", "Enter your code", sentTo(email), form,
     resendLink(() => authRequest("/email-otp/send-verification-otp", { email, type }), showProblem),
     h("p", { class: "note" }, linkButton("Use a different email", back)));
 }
@@ -132,7 +174,7 @@ function showLogin(email = "") {
   });
   form.querySelector(".field:nth-child(2) label").after(h("a", { class: "field-link", href: "/reset" }, "Forgot password"));
 
-  showView("Sign in", null, googleButton(), form,
+  showView("wallet", "Sign in", null, googleButton(), form,
     h("p", { class: "note" }, linkButton("Email me a code instead", () => showCodeLogin(form.elements.email.value.trim()))),
     h("p", { class: "note" }, "New here? ", h("a", { href: "/signup" }, "Create an account")));
 }
@@ -147,15 +189,16 @@ function showCodeLogin(email = "") {
       showCodeView({ email: address, type: "sign-in", back: () => showCodeLogin() });
     },
   });
-  showView("Sign in with a code", "We email you a 6-digit code. If you're new, it also creates your account", form,
+  showView("envelope", "Sign in with a code", "We email you a 6-digit code. If you're new, it also creates your account", form,
     h("p", { class: "note" }, linkButton("Use a password instead", () => showLogin(form.elements.email.value.trim()))));
 }
 
 function showSignup() {
   const name = fields.name();
-  // The label on the book takes the name as it is typed.
+  // The headline speaks to them by name as it is typed.
   name.input.addEventListener("input", () => {
-    book.write(name.input.value.trim().slice(0, 24) || DEFAULT_LABEL);
+    const typed = name.input.value.trim().slice(0, 24);
+    byId("artLine").textContent = typed ? `${typed}, see where every rupee goes` : HEADLINE;
   });
   const { form, showProblem } = createForm({
     fields: [name, fields.email(), fields.newPassword(), fields.repeatPassword()],
@@ -173,7 +216,7 @@ function showSignup() {
       showCodeView({ email, type: "email-verification", back: showSignup });
     },
   });
-  showView("Create an account", null, googleButton(), form,
+  showView("wallet", "Create an account", null, googleButton(), form,
     h("p", { class: "note" }, "Admins can see your name, email and totals, never your entries"),
     h("p", { class: "note" }, "Already have an account? ", h("a", { href: "/login" }, "Sign in")));
 }
@@ -188,7 +231,7 @@ function showReset(startEmail = "") {
       showNewPassword(email);
     },
   });
-  showView("Set a new password", "We email you a code to make sure it's you", form,
+  showView("padlock", "Set a new password", "We email you a code to make sure it's you", form,
     h("p", { class: "note" }, h("a", { href: "/login" }, "Back to sign in")));
 }
 
@@ -204,7 +247,7 @@ function showNewPassword(email) {
     },
   });
   const intro = options.codesInTerminal ? sentTo(email) : `If ${email} has an account, we sent it a code. It works for 5 minutes`;
-  showView("Set a new password", intro, form,
+  showView("padlock", "Set a new password", intro, form,
     resendLink(() => authRequest("/email-otp/request-password-reset", { email }), showProblem),
     h("p", { class: "note" }, linkButton("Use a different email", () => showReset())));
 }
@@ -212,6 +255,7 @@ function showNewPassword(email) {
 // ------------------------------------------------------------ start
 
 async function start() {
+  followPointer();
   const [optionsReply, me] = await Promise.all([
     fetch("/api/sign-in-options").catch(() => null),
     fetch("/api/me").catch(() => null),
