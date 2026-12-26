@@ -41,6 +41,18 @@
           }
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "5b0f14de-5a52-4456-8a17-01a414dd525c"
+      }
+    },
+    "owner": "sibtain65",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/5b0f14de-5a52-4456-8a17-01a414dd525c"
+    }
   }
 }
