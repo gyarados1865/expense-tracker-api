@@ -62,7 +62,7 @@ All of them are optional on your own computer. A live site needs the first two.
 The website and API run on Vercel with a Neon database.
 
 1. Import the repository in Vercel.
-2. In the project's **Storage** tab, add **Neon**. This sets `DATABASE_URL`.
+2. In the project's **Storage** tab, add **Neon** in the Singapore region. This sets `DATABASE_URL`. For another region, change `regions` in `vercel.json` to match.
 3. Under **Settings → Environment Variables**, add `BETTER_AUTH_SECRET`, `ADMIN_EMAIL`, `GMAIL_USER` and `GMAIL_APP_PASSWORD`.
 4. Redeploy. Each deployment creates or updates the database tables first.
 
