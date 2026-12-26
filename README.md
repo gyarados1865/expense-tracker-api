@@ -16,7 +16,7 @@ An expense tracker drawn like a khata, the red account book. It has a website, a
 | --- | --- |
 | ![Trends in the dark theme](docs/trends.png) | ![The admin list of users](docs/admin.png) |
 
-The mobile app has the same book, trends, account and themes. The admin area is on the website only.
+The mobile app has the same book, trends, account, themes and admin area.
 
 ![The mobile app: book, trends and the dark theme](docs/app.png)
 

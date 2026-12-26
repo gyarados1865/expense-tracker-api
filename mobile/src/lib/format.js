@@ -26,9 +26,11 @@ export function formatMoney(amount) {
   return `Rs ${formatNumber(amount)}`;
 }
 
-export function countEntries(count) {
-  return `${formatNumber(count)} ${count === 1 ? "entry" : "entries"}`;
+export function countOf(count, one, many) {
+  return `${formatNumber(count)} ${count === 1 ? one : many}`;
 }
+
+export const countEntries = (count) => countOf(count, "entry", "entries");
 
 // Expenses store plain YYYY-MM-DD strings. They are read as local dates, never
 // through toISOString(), which shifts the day for anyone ahead of UTC.
@@ -57,6 +59,12 @@ export function shiftMonth(monthKey, by) {
 export const monthName = (monthKey) => MONTHS[Number(monthKey.slice(5)) - 1];
 export const shortMonth = (monthKey) => monthName(monthKey).slice(0, 3);
 export const monthTitle = (monthKey) => `${monthName(monthKey)} ${monthKey.slice(0, 4)}`;
+
+/** A moment in time, like when someone joined, as "22 Jul 2026". */
+export function formatInstant(instant) {
+  const date = new Date(instant);
+  return `${date.getDate()} ${MONTHS[date.getMonth()].slice(0, 3)} ${date.getFullYear()}`;
+}
 
 /** "Wed 22 July", with the year when asked for it. */
 export function dayTitle(iso, withYear = false) {

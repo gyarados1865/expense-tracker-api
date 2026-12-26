@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, Text as RNText, TextInput, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Pressable, RefreshControl, ScrollView, Text as RNText, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fonts, useTheme } from "../lib/theme";
 import { Icon } from "./Icon";
@@ -81,6 +81,25 @@ export function Card({ style, ...props }) {
       style={[{ padding: 20, borderRadius: 12, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface }, style]}
       {...props}
     />
+  );
+}
+
+/** items: [[name, value]] */
+export function Facts({ items }) {
+  const { colors } = useTheme();
+  return (
+    <View>
+      {items.map(([name, value], index) => (
+        <View
+          key={name}
+          accessible
+          style={{ flexDirection: "row", justifyContent: "space-between", gap: 16, paddingVertical: 12, borderTopWidth: index ? 1 : 0, borderTopColor: colors.line }}
+        >
+          <Text tone="text2">{name}</Text>
+          <Text medium style={{ flexShrink: 1, textAlign: "right" }}>{value}</Text>
+        </View>
+      ))}
+    </View>
   );
 }
 
@@ -212,6 +231,32 @@ export function Field({ label, error, hint, secret, style, onFocus, onBlur, ...i
       {error ? <FieldError message={error} /> : hint ? <Text size={13} tone="text3">{hint}</Text> : null}
     </View>
   );
+}
+
+export function SearchField({ label, value, onChange }) {
+  const { colors } = useTheme();
+  return (
+    <View>
+      <View style={{ position: "absolute", top: 14, left: 12, zIndex: 1 }}><Icon name="search" color={colors.text3} /></View>
+      <TextInput
+        accessibilityLabel={label} placeholder={label} placeholderTextColor={colors.text3}
+        value={value} onChangeText={onChange} autoCapitalize="none" autoCorrect={false} returnKeyType="search" clearButtonMode="while-editing"
+        style={{ height: 48, paddingLeft: 40, paddingRight: 12, borderRadius: 8, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.surface, color: colors.text, fontFamily: fonts.regular, fontSize: 16 }}
+      />
+    </View>
+  );
+}
+
+/** Pulling a list down runs `load`. Returns [refresh, refreshControl]. */
+export function useRefresh(load) {
+  const { colors } = useTheme();
+  const [isRefreshing, setRefreshing] = useState(false);
+  async function refresh() {
+    setRefreshing(true);
+    await load();
+    setRefreshing(false);
+  }
+  return [refresh, <RefreshControl refreshing={isRefreshing} onRefresh={refresh} tintColor={colors.text3} />];
 }
 
 /** A scrolling page whose fields stay above the keyboard. */

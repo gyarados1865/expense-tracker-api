@@ -1,16 +1,16 @@
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
-import { Pressable, RefreshControl, SectionList, TextInput, useWindowDimensions, View } from "react-native";
+import { Pressable, SectionList, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BarChart } from "../../../components/BarChart";
 import { Icon } from "../../../components/Icon";
 import { Khata } from "../../../components/Khata";
-import { Button, Card, DoubleRule, Empty, IconButton, Segmented, Text } from "../../../components/ui";
+import { Button, Card, DoubleRule, Empty, IconButton, SearchField, Segmented, Text, useRefresh } from "../../../components/ui";
 import { useBook } from "../../../lib/book";
 import {
   countEntries, currentMonthKey, dayTitle, formatMoney, formatNumber, monthKeyOf, monthName, monthTitle, shiftMonth, shortMonth, sumAmounts,
 } from "../../../lib/format";
-import { fonts, useTheme } from "../../../lib/theme";
+import { useTheme } from "../../../lib/theme";
 
 function dailyBars(monthKey, expenses) {
   const [year, month] = monthKey.split("-").map(Number);
@@ -52,7 +52,7 @@ export default function Book() {
   const { expenses, error, load, period, setPeriod, monthKey, setMonthKey, changedId } = useBook();
   const [search, setSearch] = useState("");
   const [day, setDay] = useState(null);
-  const [isRefreshing, setRefreshing] = useState(false);
+  const [refresh, refreshControl] = useRefresh(load);
 
   const isMonth = period === "month";
   const all = useMemo(() => expenses || [], [expenses]);
@@ -84,12 +84,6 @@ export default function Book() {
   const note = !isMonth
     ? countEntries(inPeriod.length)
     : previous.length ? `${monthName(previousKey)} was ${formatMoney(sumAmounts(previous))}` : `No entries in ${monthName(previousKey)}`;
-
-  async function refresh() {
-    setRefreshing(true);
-    await load();
-    setRefreshing(false);
-  }
 
   function selectBar(key) {
     if (isMonth) return setDay(chosenDay === key ? null : key);
@@ -131,14 +125,7 @@ export default function Book() {
         />
       </Card>
 
-      <View>
-        <View style={{ position: "absolute", top: 14, left: 12, zIndex: 1 }}><Icon name="search" color={colors.text3} /></View>
-        <TextInput
-          accessibilityLabel="Search titles" placeholder="Search titles" placeholderTextColor={colors.text3}
-          value={search} onChangeText={setSearch} autoCorrect={false} returnKeyType="search" clearButtonMode="while-editing"
-          style={{ height: 48, paddingLeft: 40, paddingRight: 12, borderRadius: 8, borderWidth: 1, borderColor: colors.lineStrong, backgroundColor: colors.surface, color: colors.text, fontFamily: fonts.regular, fontSize: 16 }}
-        />
-      </View>
+      <SearchField label="Search titles" value={search} onChange={setSearch} />
       {chosenDay ? <Button label={`Show all of ${monthName(monthKey)}`} onPress={() => setDay(null)} /> : null}
       {error && expenses ? <Text tone="danger">{error}</Text> : null}
     </View>
@@ -156,7 +143,7 @@ export default function Book() {
         keyExtractor={(expense) => expense.id}
         stickySectionHeadersEnabled={false}
         keyboardShouldPersistTaps="handled"
-        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={refresh} tintColor={colors.text3} />}
+        refreshControl={refreshControl}
         contentContainerStyle={{ padding: 16, paddingTop: insets.top + 16, paddingBottom: 104 }}
         ListHeaderComponent={header}
         ListEmptyComponent={<Card style={{ padding: 0 }}>{empty}</Card>}

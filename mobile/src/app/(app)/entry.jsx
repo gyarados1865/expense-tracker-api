@@ -1,9 +1,10 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Alert, Platform, View } from "react-native";
+import { Platform, View } from "react-native";
 import { DateField } from "../../components/DateField";
 import { Button, Choices, Field, FormProblem, IconButton, Page, Text } from "../../components/ui";
 import { useBook } from "../../lib/book";
+import { confirm } from "../../lib/confirm";
 import { formatMoney, parseIsoDate, roundMoney, toIsoDate } from "../../lib/format";
 import { PAYMENT_METHODS } from "../../lib/rules";
 import { useForm } from "../../lib/use-form";
@@ -26,13 +27,12 @@ function checkText(label, limit) {
 }
 
 function confirmDelete(expense, onConfirm) {
-  const title = `Delete ${expense.title}`;
-  const text = `This removes ${formatMoney(expense.amount)}. It can't be undone.`;
-  if (Platform.OS === "web") {
-    if (window.confirm(`${title}\n${text}`)) onConfirm();
-    return;
-  }
-  Alert.alert(title, text, [{ text: "Cancel", style: "cancel" }, { text: "Delete", style: "destructive", onPress: onConfirm }]);
+  confirm({
+    title: `Delete ${expense.title}`,
+    text: `This removes ${formatMoney(expense.amount)}. It can't be undone.`,
+    action: "Delete",
+    destructive: true,
+  }, onConfirm);
 }
 
 export default function Entry() {
