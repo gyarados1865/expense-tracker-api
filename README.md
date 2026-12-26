@@ -66,11 +66,16 @@ The website and API run on Vercel with a Neon database.
 3. Under **Settings → Environment Variables**, add `BETTER_AUTH_SECRET`, `ADMIN_EMAIL`, `GMAIL_USER` and `GMAIL_APP_PASSWORD`.
 4. Redeploy. Each deployment creates or updates the database tables first.
 
-For Google sign-in, create an OAuth client of the type "Web application" with this redirect address, then add its ID and secret to the same settings:
+For Google sign-in on the website and in the app:
 
-```
-https://YOUR-SITE/api/auth/callback/google
-```
+1. In the [Google Cloud console](https://console.cloud.google.com/auth/clients), create an OAuth client of the type "Web application" with this redirect address:
+
+   ```
+   https://YOUR-SITE/api/auth/callback/google
+   ```
+
+2. Add its ID and secret as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, then redeploy.
+3. Under **Audience**, choose **Publish app**. Until then, only the test users you list can sign in.
 
 ## Mobile app
 
