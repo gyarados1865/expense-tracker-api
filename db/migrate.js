@@ -1,7 +1,6 @@
 // Creates the tables. Safe to run again: it only adds what is missing.
 
 const db = require("./index");
-const { auth } = require("../lib/auth");
 
 const EXPENSES_TABLE = `
     create table if not exists expenses (
@@ -18,7 +17,8 @@ const EXPENSES_TABLE = `
 const EXPENSES_INDEX = "create index if not exists expenses_user_date on expenses (user_id, date)";
 
 async function migrate() {
-    const { getMigrations } = require("better-auth/db/migration");
+    const { getMigrations } = await import("better-auth/db/migration");
+    const { auth } = await import("../lib/auth.mjs");
     const { runMigrations } = await getMigrations(auth.options);
     await runMigrations(); // user, session, account, verification, rateLimit
     await db.query(EXPENSES_TABLE);

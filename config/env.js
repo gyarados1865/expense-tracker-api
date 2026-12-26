@@ -33,6 +33,8 @@ const env = {
     mail: { user: read("GMAIL_USER"), password: read("GMAIL_APP_PASSWORD").replace(/\s/g, "") }
 };
 
+env.googleEnabled = Boolean(env.google.clientId && env.google.clientSecret);
+
 // The local fallbacks below are open to anyone who reads this repository, so
 // a public server must refuse to start with them.
 if (isProduction) {

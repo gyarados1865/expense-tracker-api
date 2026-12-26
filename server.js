@@ -2,7 +2,6 @@ const path = require("path");
 const express = require("express");
 const cors = require("cors");
 const env = require("./config/env");
-const { handleAuth, googleEnabled } = require("./lib/auth");
 const { canSendMail } = require("./lib/mailer");
 const { requireUser, requireAdmin } = require("./middleware/requireUser");
 const rejectNullCharacters = require("./middleware/rejectNullCharacters");
@@ -14,7 +13,10 @@ const app = express();
 app.disable("x-powered-by");
 
 // Sign-in routes read the raw request, so they come before express.json().
-app.all("/api/auth/*splat", handleAuth);
+app.all("/api/auth/*splat", async (req, res) => {
+    const { handleAuth } = await import("./lib/auth.mjs");
+    return handleAuth(req, res);
+});
 
 app.use(cors());
 app.use(express.json());
@@ -29,7 +31,7 @@ app.get("/api", (req, res) => {
 
 // What the sign-in pages need to know before anyone has signed in.
 app.get("/api/sign-in-options", (req, res) => {
-    res.json({ google: googleEnabled, codesInTerminal: !canSendMail && !env.isProduction });
+    res.json({ google: env.googleEnabled, codesInTerminal: !canSendMail && !env.isProduction });
 });
 
 app.get("/api/me", requireUser, (req, res) => {

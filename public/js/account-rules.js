@@ -1,7 +1,7 @@
 /**
  * account-rules.js
  * What counts as a valid name, email, password and code. The sign-in pages
- * use it to explain a problem next to the field, and lib/auth.js uses the same
+ * use it to explain a problem next to the field, and lib/auth.mjs uses the same
  * file to refuse the request. Each check returns a message, or null when fine.
  */
 (function (root) {

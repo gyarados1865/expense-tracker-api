@@ -1,9 +1,8 @@
-const { fromNodeHeaders } = require("better-auth/node");
-const { auth } = require("../lib/auth");
 const { roleOf } = require("../lib/roles");
 
 async function requireUser(req, res, next) {
-    const session = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
+    const { getSession } = await import("../lib/auth.mjs");
+    const session = await getSession(req);
 
     if (!session) {
         return res.status(401).json({ message: "Sign in to continue" });
