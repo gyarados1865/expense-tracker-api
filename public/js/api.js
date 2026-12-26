@@ -1,14 +1,10 @@
 /**
  * api.js
- * -----------------------------------------------------------------------
  * Thin wrapper around fetch() for every route exposed by the Express
  * backend (routes/expenses.js -> controllers/expenseController.js).
  *
- * Every call is logged (method, path, status, duration) as a
- * "api-log" CustomEvent on window, which app.js renders into the
- * terminal-style panel in the hero section. This is what replaces
- * needing Postman/Thunder Client to see what the API is doing.
- * -----------------------------------------------------------------------
+ * Every call is announced as an "api-log" CustomEvent on window, which
+ * app.js lists in the request log.
  */
 
 const API_BASE = "/api";
@@ -21,8 +17,8 @@ async function apiRequest(method, path, body) {
   const url = `${API_BASE}${path}`;
   const startedAt = performance.now();
 
-  let response;
-  let data = null;
+  let response = null;
+  let text = "";
   let networkError = null;
 
   try {
@@ -31,14 +27,10 @@ async function apiRequest(method, path, body) {
       headers: body ? { "Content-Type": "application/json" } : undefined,
       body: body ? JSON.stringify(body) : undefined,
     });
-
-    const text = await response.text();
-    data = text ? JSON.parse(text) : null;
+    text = await response.text();
   } catch (err) {
     networkError = err;
   }
-
-  const durationMs = Math.round(performance.now() - startedAt);
 
   window.dispatchEvent(
     new CustomEvent("api-log", {
@@ -47,23 +39,28 @@ async function apiRequest(method, path, body) {
         path,
         status: networkError ? null : response.status,
         ok: networkError ? false : response.ok,
-        durationMs,
-        error: networkError ? networkError.message : null,
+        durationMs: Math.round(performance.now() - startedAt),
+        at: new Date(),
       },
     })
   );
 
   if (networkError) {
-    throw new Error(
-      `Network error calling ${method} ${path}: ${networkError.message}. Is the server running?`
-    );
+    const err = new Error("Can't reach the server");
+    err.isNetworkError = true;
+    throw err;
+  }
+
+  let data = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    throw new Error(`The server sent a reply that isn't JSON (status ${response.status})`);
   }
 
   if (!response.ok) {
-    const message = (data && data.message) || `Request failed with status ${response.status}`;
-    const err = new Error(message);
+    const err = new Error((data && data.message) || `Request failed with status ${response.status}`);
     err.status = response.status;
-    err.payload = data;
     throw err;
   }
 
@@ -71,8 +68,7 @@ async function apiRequest(method, path, body) {
 }
 
 const ExpenseAPI = {
-  /** GET /api/expenses            (supports ?page=&limit=) */
-  /** GET /api/expenses?page=&limit=  -> paginated envelope when both are provided */
+  /** GET /api/expenses, or one page of them when page and limit are both given */
   getAll({ page, limit } = {}) {
     const params = new URLSearchParams();
     if (page) params.set("page", page);
