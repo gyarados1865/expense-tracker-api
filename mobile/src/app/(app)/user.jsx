@@ -1,10 +1,12 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Platform, View } from "react-native";
-import { Button, Card, Empty, Facts, FormProblem, IconButton, Page, Text } from "../../components/ui";
+import { Initial } from "../../components/TopBar";
+import { Button, Empty, Facts, FormProblem, IconButton, Page, Text } from "../../components/ui";
 import { statusOf, useAdmin } from "../../lib/admin";
 import { confirm } from "../../lib/confirm";
 import { formatInstant, formatMoney, formatNumber } from "../../lib/format";
+import { INK, LIME } from "../../lib/theme";
 
 function noteFor(user, isMe) {
   if (isMe) return "Another admin has to change your role or block you";
@@ -39,15 +41,16 @@ export default function ManageUser() {
   const name = user ? user.name || user.email : "Account";
   const header = (
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
-      <Text size={24} medium accessibilityRole="header" numberOfLines={2} style={{ flex: 1 }}>{name}</Text>
+      {user ? <Initial name={name} size={64} back={LIME} color={INK} /> : null}
+      <Text size={24} accessibilityRole="header" numberOfLines={2} style={{ flex: 1 }}>{name}</Text>
       <IconButton name="close" label="Close" onPress={close} />
     </View>
   );
   if (!user) {
     return (
-      <Page top={Platform.OS !== "ios"}>
+      <Page isForm top={Platform.OS !== "ios"}>
         {header}
-        <Card style={{ padding: 0 }}><Empty title={users ? "This account no longer exists" : error || "Loading the account"} /></Card>
+        <Empty title={users ? "This account no longer exists" : error || "Loading the account"} />
       </Page>
     );
   }
@@ -77,21 +80,19 @@ export default function ManageUser() {
   }
 
   return (
-    <Page top={Platform.OS !== "ios"}>
+    <Page isForm top={Platform.OS !== "ios"}>
       {header}
-      <Card style={{ paddingVertical: 8 }}>
-        <Facts
-          items={[
-            ["Email", user.email],
-            ["Status", statusOf(user)],
-            ["Joined", formatInstant(user.joinedAt)],
-            ["Last active", user.lastActiveAt ? formatInstant(user.lastActiveAt) : "Never"],
-            ["Entries", formatNumber(user.entries)],
-            ["Total", formatMoney(user.total)],
-          ]}
-        />
-      </Card>
-      <Text size={13} tone="text3" accessibilityLiveRegion="polite">{noteFor(user, isMe)}</Text>
+      <Facts
+        items={[
+          ["Email", user.email],
+          ["Status", statusOf(user)],
+          ["Joined", formatInstant(user.joinedAt)],
+          ["Last active", user.lastActiveAt ? formatInstant(user.lastActiveAt) : "Never"],
+          ["Entries", formatNumber(user.entries)],
+          ["Total", formatMoney(user.total)],
+        ]}
+      />
+      <Text size={14} tone="text3" accessibilityLiveRegion="polite">{noteFor(user, isMe)}</Text>
       <FormProblem message={problem} />
       {canChangeRole ? <Button label={isAdmin ? "Remove as admin" : "Make admin"} busy={running === "role"} disabled={Boolean(running)} onPress={changeRole} /> : null}
       {canChange ? <Button kind={user.blocked ? "plain" : "danger"} label={user.blocked ? "Unblock" : "Block"} busy={running === "blocked"} disabled={Boolean(running)} onPress={changeBlocked} /> : null}

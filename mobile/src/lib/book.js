@@ -10,18 +10,22 @@ function newestFirst(expenses) {
   return [...expenses].reverse().sort((a, b) => b.date.localeCompare(a.date));
 }
 
-/** The signed-in user's expenses, shared by all screens. */
+/** The signed-in user's expenses and budget, shared by all screens. */
 export function BookProvider({ children }) {
   const [expenses, setExpenses] = useState(null); // null until the first load
+  const [budget, setBudget] = useState(null); // the amount for a month, or null
   const [error, setError] = useState(null);
   const [period, setPeriod] = useState("month"); // "month" or "all"
   const [monthKey, setMonthKey] = useState(currentMonthKey);
   const [changedId, setChangedId] = useState(null);
+  const [coins, setCoins] = useState(1); // grows with each new entry, and drops a coin into the wallet
 
   const load = useCallback(async () => {
     try {
-      const sorted = newestFirst(await apiRequest("GET", "/expenses"));
+      const [all, { amount }] = await Promise.all([apiRequest("GET", "/expenses"), apiRequest("GET", "/budget")]);
+      const sorted = newestFirst(all);
       setExpenses(sorted);
+      setBudget(amount);
       setError(null);
       return sorted;
     } catch (problem) {
@@ -45,6 +49,7 @@ export function BookProvider({ children }) {
       id ? [...current].reverse().map((item) => (item.id === id ? saved : item)) : [...[...current].reverse(), saved]));
     setMonthKey(monthKeyOf(saved.date));
     setChangedId(saved.id);
+    if (!id) setCoins((count) => count + 1);
   }, []);
 
   const remove = useCallback(async (id) => {
@@ -52,12 +57,22 @@ export function BookProvider({ children }) {
     setExpenses((current) => current.filter((item) => item.id !== id));
   }, []);
 
+  /** amount: rupees for a month, or null for no budget. */
+  const saveBudget = useCallback(async (amount) => {
+    setBudget((await apiRequest("PUT", "/budget", { amount })).amount);
+  }, []);
+
+  /** Those used most often first, then the suggestions. */
   const categories = useMemo(() => {
-    const used = [...new Set((expenses || []).map((item) => item.category))].sort((a, b) => a.localeCompare(b));
+    const uses = new Map();
+    for (const { category } of expenses || []) uses.set(category, (uses.get(category) || 0) + 1);
+    const used = [...uses].sort((a, b) => b[1] - a[1]).map(([name]) => name);
     return [...new Set([...used, ...SUGGESTED_CATEGORIES])];
   }, [expenses]);
 
-  const value = { expenses, error, load, save, remove, categories, period, setPeriod, monthKey, setMonthKey, changedId };
+  const value = {
+    expenses, error, load, save, remove, categories, budget, saveBudget, period, setPeriod, monthKey, setMonthKey, changedId, coins,
+  };
   return <BookContext value={value}>{children}</BookContext>;
 }
 

@@ -2,22 +2,15 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Platform, View } from "react-native";
 import { DateField } from "../../components/DateField";
-import { Button, Choices, Field, FormProblem, IconButton, Page, Text } from "../../components/ui";
+import { AmountField, Button, Choices, Field, FormProblem, IconButton, Page, Text } from "../../components/ui";
+import { checkAmount, parseAmount } from "../../lib/amount";
 import { useBook } from "../../lib/book";
-import { confirm } from "../../lib/confirm";
-import { formatMoney, parseIsoDate, roundMoney, toIsoDate } from "../../lib/format";
-import { PAYMENT_METHODS } from "../../lib/rules";
+import { confirmDelete } from "../../lib/confirm";
+import { parseIsoDate, roundMoney, toIsoDate } from "../../lib/format";
+import { categoryLook, PAYMENT_ICONS, PAYMENT_METHODS } from "../../lib/rules";
 import { useForm } from "../../lib/use-form";
 
-const parseAmount = (text) => (/^\s*\d[\d,]*(\.\d+)?\s*$|^\s*\.\d+\s*$/.test(text) ? Number(text.replace(/,/g, "")) : NaN);
-
-function checkAmount(text) {
-  if (!text.trim()) return "Enter an amount";
-  const amount = parseAmount(text);
-  if (!Number.isFinite(amount)) return "Enter a number like 1200 or 99.50";
-  if (roundMoney(amount) < 0.01) return "Amount must be more than zero";
-  return amount > 999999999999 ? "Amount is too large" : null;
-}
+const PICKS = 8;
 
 function checkText(label, limit) {
   return (text) => {
@@ -26,29 +19,22 @@ function checkText(label, limit) {
   };
 }
 
-function confirmDelete(expense, onConfirm) {
-  confirm({
-    title: `Delete ${expense.title}`,
-    text: `This removes ${formatMoney(expense.amount)}. It can't be undone.`,
-    action: "Delete",
-    destructive: true,
-  }, onConfirm);
-}
-
+/** Opened with an `id` it edits that expense. A `category` or `date` starts a new one with them filled in. */
 export default function Entry() {
-  const { id } = useLocalSearchParams();
+  const { id, category: knownCategory = "", date: knownDate } = useLocalSearchParams();
   const { expenses, categories, save, remove } = useBook();
   const [expense] = useState(() => expenses?.find((item) => item.id === id));
   const [isDeleting, setDeleting] = useState(false);
+  const [picks] = useState(() => [...new Set([...(knownCategory ? [knownCategory] : []), ...categories])].slice(0, PICKS));
   const close = () => (router.canGoBack() ? router.back() : router.replace("/"));
 
   const form = useForm({
     initial: expense
       ? { ...expense, amount: String(expense.amount) }
-      : { title: "", amount: "", category: "", paymentMethod: "", date: toIsoDate(new Date()) },
+      : { title: "", amount: "", category: knownCategory, paymentMethod: "", date: knownDate || toIsoDate(new Date()) },
     checks: {
-      title: checkText("title", 200),
       amount: checkAmount,
+      title: checkText("title", 200),
       category: checkText("category", 60),
       paymentMethod: (value) => (value ? null : "Choose how you paid"),
       date: (value) => (parseIsoDate(value) ? null : "Enter a real date, like 2026-07-22"),
@@ -63,7 +49,9 @@ export default function Entry() {
         paymentMethod,
         date,
       });
-      close();
+      // A new expense is shown on the home page, wherever it was added from.
+      if (expense) close();
+      else router.dismissTo("/");
     },
   });
 
@@ -78,24 +66,36 @@ export default function Entry() {
     }
   }
 
+  const typedCategory = form.values.category.trim().toLowerCase();
   return (
-    <Page top={Platform.OS !== "ios"}>
+    <Page
+      isForm top={Platform.OS !== "ios"}
+      footer={(
+        <>
+          {expense ? <Button kind="danger" label="Delete" busy={isDeleting} disabled={form.busy} onPress={() => confirmDelete(expense, handleDelete)} /> : null}
+          <Button kind="primary" label={expense ? "Save changes" : "Add expense"} busy={form.busy} disabled={isDeleting} onPress={() => form.submit()} style={{ flex: 1 }} />
+        </>
+      )}
+    >
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <Text size={24} medium accessibilityRole="header">{expense ? "Edit expense" : "Add expense"}</Text>
+        <Text size={20} medium accessibilityRole="header">{expense ? "Edit expense" : "Add expense"}</Text>
         <IconButton name="close" label="Close" onPress={close} />
       </View>
-      <Field label="Title" placeholder="Groceries" autoFocus={!expense} {...form.bind("title")} />
-      <Field label="Amount in rupees" placeholder="0" inputMode="decimal" {...form.bind("amount")} />
-      <DateField label="Date" value={form.values.date} error={form.bind("date").error} onChange={(date) => form.change("date", date)} />
-      <Field label="Category" placeholder="Food" {...form.bind("category")} />
-      <Choices options={categories.slice(0, 8)} value={form.values.category} onChange={(name) => form.change("category", name)} />
+      <AmountField label="Amount in rupees" autoFocus={!expense} {...form.bind("amount")} />
+      <Field label="Title" placeholder="Groceries" {...form.bind("title")} />
+      <View style={{ gap: 8 }}>
+        <Choices
+          label="Category" options={picks} value={picks.find((name) => name.toLowerCase() === typedCategory)}
+          onChange={(name) => form.change("category", name)} look={(name) => ({ dot: categoryLook(name).color })}
+        />
+        <Field label="Category" hideLabel placeholder="Or type your own" {...form.bind("category")} />
+      </View>
       <Choices
-        label="Payment" options={PAYMENT_METHODS} value={form.values.paymentMethod}
+        label="Payment" options={PAYMENT_METHODS} value={form.values.paymentMethod} look={(name) => ({ icon: PAYMENT_ICONS[name] })}
         error={form.bind("paymentMethod").error} onChange={(name) => form.change("paymentMethod", name)}
       />
+      <DateField label="Date" value={form.values.date} error={form.bind("date").error} onChange={(date) => form.change("date", date)} />
       <FormProblem message={form.problem} />
-      <Button kind="primary" label={expense ? "Save changes" : "Add expense"} busy={form.busy} disabled={isDeleting} onPress={() => form.submit()} />
-      {expense ? <Button kind="danger" label="Delete expense" busy={isDeleting} disabled={form.busy} onPress={() => confirmDelete(expense, handleDelete)} /> : null}
     </Page>
   );
 }

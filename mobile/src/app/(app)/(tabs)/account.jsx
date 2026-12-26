@@ -1,8 +1,11 @@
 import { useState } from "react";
-import { Button, Card, Field, FormProblem, Page, Segmented, Text } from "../../../components/ui";
+import { View } from "react-native";
+import { Rise } from "../../../components/Rise";
+import { Initial } from "../../../components/TopBar";
+import { Button, Card, Field, FormProblem, LimeCard, Page, Picture, Segmented, Text, Title } from "../../../components/ui";
 import { ask, authClient } from "../../../lib/auth-client";
 import rules from "../../../lib/rules";
-import { useTheme } from "../../../lib/theme";
+import { INK, LIME, useTheme } from "../../../lib/theme";
 import { useForm } from "../../../lib/use-form";
 
 export default function Account() {
@@ -11,18 +14,37 @@ export default function Account() {
   const [isSigningOut, setSigningOut] = useState(false);
 
   if (!session) return null; // for the moment between signing out and leaving
+  const { name, email } = session.user;
   return (
-    <Page>
-      <Text size={28} medium accessibilityRole="header">Account</Text>
-      <Card style={{ gap: 16 }}>
-        <Text tone="text2">{session.user.email}</Text>
-        <NameForm name={session.user.name} />
-      </Card>
-      <Card style={{ gap: 12 }}>
-        <Text size={16} medium>Theme</Text>
-        <Segmented label="Theme" value={choice} onChange={choose} options={[["system", "Phone's"], ["light", "Light"], ["dark", "Dark"]]} />
-      </Card>
-      <Text size={13} tone="text3">Only you can read your entries. Admins see your name, email, number of entries and total.</Text>
+    <Page hasDock>
+      <Title>Account</Title>
+      <Rise>
+        <LimeCard style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
+          <Initial name={name || email} size={68} back={INK} color={LIME} />
+          <View style={{ flex: 1 }}>
+            {name ? <Text light size={28} numberOfLines={2}>{name}</Text> : null}
+            <Text tone="text2">{email}</Text>
+          </View>
+        </LimeCard>
+      </Rise>
+      <Rise index={1}>
+        <Card style={{ gap: 16 }}><NameForm name={name} /></Card>
+      </Rise>
+      <Rise index={2}>
+        <Card style={{ gap: 12 }}>
+          <Text size={18} medium accessibilityRole="header">Theme</Text>
+          <Segmented label="Theme" value={choice} onChange={choose} options={[["system", "Phone's"], ["light", "Light"], ["dark", "Dark"]]} />
+        </Card>
+      </Rise>
+      <Rise index={3}>
+        <Card style={{ flexDirection: "row", alignItems: "center", gap: 20 }}>
+          <Picture name="padlock" height={84} />
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text medium>Only you can read your entries</Text>
+            <Text size={14} tone="text2">Admins see your name, email, number of entries and total.</Text>
+          </View>
+        </Card>
+      </Rise>
       <Button
         label="Sign out" busy={isSigningOut}
         onPress={async () => {
@@ -51,7 +73,7 @@ function NameForm({ name }) {
       <Field label="Name" autoComplete="name" {...form.bind("name")} />
       <FormProblem message={form.problem} />
       <Button label="Save name" busy={form.busy} onPress={() => form.submit()} />
-      {isSaved ? <Text size={13} tone="text3" accessibilityLiveRegion="polite">Name saved</Text> : null}
+      {isSaved ? <Text size={14} tone="text3" accessibilityLiveRegion="polite">Name saved</Text> : null}
     </>
   );
 }

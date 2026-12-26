@@ -14,7 +14,7 @@
     "android": {
       "package": "com.gyarados1865.expensetracker",
       "adaptiveIcon": {
-        "backgroundColor": "#9b2d20",
+        "backgroundColor": "#111214",
         "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/monochrome-icon.png"
       }
@@ -32,12 +32,12 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#f7f7f7",
+          "backgroundColor": "#f0f0ee",
           "image": "./assets/splash-icon.png",
           "imageWidth": 160,
           "dark": {
-            "backgroundColor": "#141415",
-            "image": "./assets/splash-icon.png"
+            "backgroundColor": "#0b0b0c",
+            "image": "./assets/splash-icon-dark.png"
           }
         }
       ]

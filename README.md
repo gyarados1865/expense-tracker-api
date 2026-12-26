@@ -157,7 +157,7 @@ Three files in `public/js/` are shared, so a change there reaches every side:
 - `budget-rules.js`: how a month stands against its budget, for the website and the app
 - `categories.js`: the icon and colour of each category, for the website and the app
 
-The logo is in `public/icons.svg`. Its colours for the light and dark theme are set in `public/css/style.css`.
+The logo is in `public/icons.svg`. Its colours for the light and dark theme are set in `public/css/style.css`. Browser tabs use a simpler drawing of it, `public/wallet-icon.svg`. The pictures in `public/images/` are shared with the app.
 
 ## License
 

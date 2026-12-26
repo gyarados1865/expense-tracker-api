@@ -25,7 +25,7 @@ function AskForCode({ startEmail, onSent }) {
     },
   });
   return (
-    <SignInPage title="Set a new password" intro="We email you a code to make sure it's you">
+    <SignInPage picture="padlock" title="Set a new password" intro="We email you a code to make sure it's you">
       <Field label="Email" inputMode="email" autoCapitalize="none" autoComplete="email" autoCorrect={false} onSubmitEditing={() => form.submit()} {...form.bind("email")} />
       <FormProblem message={form.problem} />
       <Button kind="primary" label="Send code" busy={form.busy} onPress={() => form.submit()} />
@@ -48,7 +48,7 @@ function NewPassword({ email, onBack }) {
     },
   });
   return (
-    <SignInPage title="Set a new password" intro={`If ${email} has an account, we sent it a code. It works for 5 minutes`}>
+    <SignInPage picture="padlock" title="Set a new password" intro={`If ${email} has an account, we sent it a code. It works for 5 minutes`}>
       <Field label="6-digit code" inputMode="numeric" autoComplete="one-time-code" maxLength={rules.CODE_LENGTH} {...form.bind("otp")} />
       <Field label="New password" secret autoCapitalize="none" autoComplete="new-password" hint={`At least ${rules.PASSWORD_MIN} characters, with a letter and a number`} {...form.bind("password")} />
       <Field label="Repeat password" secret autoCapitalize="none" autoComplete="new-password" onSubmitEditing={() => form.submit()} {...form.bind("repeat")} />

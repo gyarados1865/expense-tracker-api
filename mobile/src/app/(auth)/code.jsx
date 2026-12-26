@@ -23,10 +23,10 @@ export default function Code() {
   }
 
   return (
-    <SignInPage title="Enter your code" intro={`We sent it to ${email}. It works for 5 minutes`}>
+    <SignInPage picture="envelope" title="Enter your code" intro={`We sent it to ${email}. It works for 5 minutes`}>
       <Field
         label="6-digit code" inputMode="numeric" autoComplete="one-time-code" autoFocus
-        style={{ fontSize: 22, letterSpacing: 8 }} {...form.bind("otp")} onChangeText={typeCode}
+        style={{ fontSize: 24, letterSpacing: 10 }} {...form.bind("otp")} onChangeText={typeCode}
       />
       <FormProblem message={form.problem} />
       <Button kind="primary" label="Continue" busy={form.busy} onPress={() => form.submit()} />

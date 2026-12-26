@@ -25,7 +25,7 @@ export function ResendCode({ send, onProblem }) {
   }
 
   return (
-    <View style={{ minHeight: 28, justifyContent: "center" }}>
+    <View style={{ minHeight: 32, justifyContent: "center" }}>
       {seconds ? <Text tone="text3">You can send a new code in {seconds} s</Text> : <LinkText onPress={resend}>Send a new code</LinkText>}
     </View>
   );

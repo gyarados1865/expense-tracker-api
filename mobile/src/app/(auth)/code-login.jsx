@@ -18,7 +18,7 @@ export default function CodeLogin() {
   });
 
   return (
-    <SignInPage title="Sign in with a code" intro="We email you a 6-digit code. If you're new, it also creates your account">
+    <SignInPage picture="envelope" title="Sign in with a code" intro="We email you a 6-digit code. If you're new, it also creates your account">
       <Field label="Email" inputMode="email" autoCapitalize="none" autoComplete="email" autoCorrect={false} onSubmitEditing={() => form.submit()} {...form.bind("email")} />
       <FormProblem message={form.problem} />
       <Button kind="primary" label="Send code" busy={form.busy} onPress={() => form.submit()} />

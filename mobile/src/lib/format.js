@@ -56,7 +56,7 @@ export function shiftMonth(monthKey, by) {
   return monthKeyOf(toIsoDate(new Date(year, month - 1 + by, 1)));
 }
 
-export const monthName = (monthKey) => MONTHS[Number(monthKey.slice(5)) - 1];
+export const monthName = (monthKey) => MONTHS[Number(monthKey.slice(5, 7)) - 1];
 export const shortMonth = (monthKey) => monthName(monthKey).slice(0, 3);
 export const monthTitle = (monthKey) => `${monthName(monthKey)} ${monthKey.slice(0, 4)}`;
 
@@ -64,6 +64,15 @@ export const monthTitle = (monthKey) => `${monthName(monthKey)} ${monthKey.slice
 export function formatInstant(instant) {
   const date = new Date(instant);
   return `${date.getDate()} ${MONTHS[date.getMonth()].slice(0, 3)} ${date.getFullYear()}`;
+}
+
+/** "22 July" */
+export const dayName = (iso) => `${Number(iso.slice(8))} ${monthName(iso)}`;
+
+export function daysAgo(count) {
+  const date = new Date();
+  date.setDate(date.getDate() - count);
+  return toIsoDate(date);
 }
 
 /** "Wed 22 July", with the year when asked for it. */

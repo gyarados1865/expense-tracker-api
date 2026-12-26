@@ -1,28 +1,12 @@
-import Svg, { Circle, Path } from "react-native-svg";
+import Svg, { Path } from "react-native-svg";
+import { ICONS } from "../lib/icon-shapes";
 import { useTheme } from "../lib/theme";
 
-// Icons from Lucide (ISC licence)
-const PATHS = {
-  book: ["M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"],
-  trends: ["M3 3v16a2 2 0 0 0 2 2h16", "M18 17V9", "M13 17V5", "M8 17v-3"],
-  user: ["M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2", "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8"],
-  shield: ["M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"],
-  plus: ["M5 12h14", "M12 5v14"],
-  left: ["m15 18-6-6 6-6"],
-  right: ["m9 18 6-6-6-6"],
-  close: ["M18 6 6 18", "m6 6 12 12"],
-  search: ["m21 21-4.34-4.34", "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16"],
-  eye: ["M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"],
-  "eye-off": ["M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49M14.084 14.158a3 3 0 0 1-4.242-4.242M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143M2 2l20 20"],
-};
-
-export function Icon({ name, size = 20, color }) {
+export function Icon({ name, size = 18, color }) {
   const { colors } = useTheme();
-  const stroke = color || colors.text2;
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
-      {PATHS[name].map((d) => <Path key={d} d={d} />)}
-      {name === "eye" ? <Circle cx={12} cy={12} r={3} /> : null}
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d={ICONS[name]} stroke={color || colors.text} strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );
 }

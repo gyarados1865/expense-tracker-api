@@ -1,38 +1,19 @@
 import { Tabs } from "expo-router";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Icon } from "../../../components/Icon";
+import { Dock } from "../../../components/Dock";
 import { useAdmin } from "../../../lib/admin";
-import { fonts, useTheme } from "../../../lib/theme";
-
-const tab = (title, icon) => ({
-  title,
-  tabBarIcon: ({ color }) => <Icon name={icon} size={22} color={color} />,
-});
+import { useTheme } from "../../../lib/theme";
 
 export default function TabsLayout() {
   const { colors } = useTheme();
   const { isAdmin } = useAdmin();
-  const insets = useSafeAreaInsets();
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.text,
-        tabBarInactiveTintColor: colors.text3,
-        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16 },
-        tabBarStyle: {
-          height: 60 + insets.bottom, paddingTop: 4, paddingBottom: insets.bottom + 4,
-          backgroundColor: colors.surface, borderTopColor: colors.line,
-        },
-        sceneStyle: { backgroundColor: colors.page },
-      }}
-    >
-      <Tabs.Screen name="index" options={tab("Book", "book")} />
-      <Tabs.Screen name="trends" options={tab("Trends", "trends")} />
+    <Tabs tabBar={(props) => <Dock {...props} />} screenOptions={{ headerShown: false, animation: "fade", sceneStyle: { backgroundColor: colors.page } }}>
+      <Tabs.Screen name="index" options={{ title: "Home", icon: "house" }} />
+      <Tabs.Screen name="trends" options={{ title: "Trends", icon: "bars" }} />
       <Tabs.Protected guard={isAdmin}>
-        <Tabs.Screen name="admin" options={tab("Admin", "shield")} />
+        <Tabs.Screen name="admin" options={{ title: "Admin", icon: "shield" }} />
       </Tabs.Protected>
-      <Tabs.Screen name="account" options={tab("Account", "user")} />
+      <Tabs.Screen name="account" options={{ title: "Account", icon: "user" }} />
     </Tabs>
   );
 }

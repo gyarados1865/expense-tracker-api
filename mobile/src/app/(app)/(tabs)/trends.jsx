@@ -1,11 +1,15 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 import { BarChart } from "../../../components/BarChart";
 import { RankedList } from "../../../components/RankedList";
-import { Button, Card, DoubleRule, Empty, Page, Segmented, Text } from "../../../components/ui";
+import { Rise } from "../../../components/Rise";
+import { Stripes } from "../../../components/Stripes";
+import { Button, Card, Empty, Figure, LimeCard, Page, PAGE_WIDTH, Segmented, Text, Title } from "../../../components/ui";
 import { useBook } from "../../../lib/book";
+import { totalsBy } from "../../../lib/figures";
 import { currentMonthKey, formatMoney, monthKeyOf, monthTitle, roundMoney, shiftMonth, shortMonth, sumAmounts } from "../../../lib/format";
+import { categoryLook } from "../../../lib/rules";
 import { useTheme } from "../../../lib/theme";
 
 function changeText(now, before) {
@@ -15,28 +19,27 @@ function changeText(now, before) {
 }
 
 function rankedTotals(field, expenses, earlier) {
-  const names = [...new Set(expenses.map((expense) => expense[field]))];
-  return names
-    .map((name) => {
-      const value = sumAmounts(expenses.filter((expense) => expense[field] === name));
-      const before = sumAmounts(earlier.filter((expense) => expense[field] === name));
-      return { name, value, note: before ? changeText(value, before) : "" };
-    })
-    .sort((a, b) => b.value - a.value);
+  const before = totalsBy(field, earlier);
+  return totalsBy(field, expenses).map(({ name, value }) => {
+    const last = before.find((item) => item.name === name);
+    return { name, value, note: last ? changeText(value, last.value) : "", color: field === "category" ? categoryLook(name).color : null };
+  });
 }
 
 function Legend({ name }) {
   const { colors } = useTheme();
-  const entry = (label, color) => (
-    <View key={label} style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-      <View style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: color }} />
-      <Text size={13} tone="text2">{label}</Text>
+  const swatch = { width: 16, height: 16, borderRadius: 5, overflow: "hidden" };
+  const row = { flexDirection: "row", alignItems: "center", gap: 8 };
+  return (
+    <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 4 }}>
+      <View style={row}><View style={[swatch, { backgroundColor: colors.lead }]} /><Text size={14} tone="text2">{name}</Text></View>
+      <View style={row}><View style={swatch}><Stripes /></View><Text size={14} tone="text2">Everything else</Text></View>
     </View>
   );
-  return <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 16, marginTop: 12 }}>{[entry(name, colors.accent), entry("Everything else", colors.bar)]}</View>;
 }
 
 export default function Trends() {
+  const window = useWindowDimensions();
   const { expenses, error, load, setPeriod, setMonthKey } = useBook();
   const [range, setRange] = useState(6);
   const [chosen, setChosen] = useState(null); // { field: "category" | "paymentMethod", name }
@@ -69,49 +72,59 @@ export default function Trends() {
 
   if (!expenses) {
     return (
-      <Page>
-        <Text size={28} medium accessibilityRole="header">Trends</Text>
-        <Card>{error ? <Empty title="Couldn't load your trends" text={error} action={<Button label="Try again" onPress={load} />} /> : <Empty title="Loading your trends" />}</Card>
+      <Page hasDock>
+        <Title>Trends</Title>
+        <Card>{error ? <Empty title="Couldn't load your trends" text={error} action={<Button small label="Try again" onPress={load} />} /> : <Empty title="Loading your trends" />}</Card>
       </Page>
     );
   }
 
   return (
-    <Page>
-      <Text size={28} medium accessibilityRole="header">Trends</Text>
+    <Page hasDock>
+      <Title>Trends</Title>
       <Segmented label="Period" value={range} onChange={setRange} options={[[6, "6 months"], [12, "12 months"], [24, "24 months"]]} />
-      <Card>
-        <Text tone="text2">{label}</Text>
-        <DoubleRule thick><Text size={30} medium>{formatMoney(total)}</Text></DoubleRule>
-        <Text size={13} tone="text3" style={{ marginTop: 12 }}>
-          {!before ? `Nothing recorded in ${earlierText}` : total === before ? `Same as ${earlierText}` : `${changeText(total, before)} than ${earlierText}`}
-        </Text>
-        {selection ? <Legend name={selection.name} /> : null}
-        <View style={{ height: 8 }} />
-        <BarChart
-          bars={months.map((month, index) => {
-            const items = inRange.filter((expense) => monthKeyOf(expense.date) === month);
-            const value = sumAmounts(items);
-            const part = sumAmounts(items.filter(isChosen));
-            return {
-              key: month, value, part,
-              tick: (range - 1 - index) % Math.ceil(range / 6) ? "" : shortMonth(month),
-              label: selection ? `${monthTitle(month)}, ${formatMoney(part)} of ${formatMoney(value)}` : `${monthTitle(month)}, ${formatMoney(value)}`,
-            };
-          })}
-          highlight={Boolean(selection)}
-          emptyText={`No entries in the last ${range} months`}
-          onSelect={openMonth}
-        />
-      </Card>
-      <Card>
-        <Text size={16} medium style={{ marginBottom: 8 }}>By category</Text>
-        <RankedList items={rankedTotals("category", inRange, earlier)} selected={selection?.field === "category" ? selection.name : null} onSelect={toggle("category")} />
-      </Card>
-      <Card>
-        <Text size={16} medium style={{ marginBottom: 8 }}>By payment method</Text>
-        <RankedList items={rankedTotals("paymentMethod", inRange, earlier)} selected={selection?.field === "paymentMethod" ? selection.name : null} onSelect={toggle("paymentMethod")} />
-      </Card>
+      <Rise>
+        <LimeCard style={{ gap: 8 }}>
+          <Text tone="text2">{label}</Text>
+          <Figure value={total} format={formatMoney} room={Math.min(window.width, PAGE_WIDTH) - 72} />
+          <Text size={14} tone="text2">
+            {!before ? `Nothing recorded in ${earlierText}` : total === before ? `Same as ${earlierText}` : `${changeText(total, before)} than ${earlierText}`}
+          </Text>
+          {selection ? (
+            <View style={{ gap: 12, marginTop: 8 }}>
+              <Legend name={selection.name} />
+              <Button small kind="solid" label="Show all spending" onPress={() => setChosen(null)} style={{ alignSelf: "flex-start" }} />
+            </View>
+          ) : null}
+          <BarChart
+            bars={months.map((month, index) => {
+              const items = inRange.filter((expense) => monthKeyOf(expense.date) === month);
+              const value = sumAmounts(items);
+              const part = sumAmounts(items.filter(isChosen));
+              return {
+                key: month, value, part,
+                tick: (range - 1 - index) % Math.ceil(range / 6) ? "" : shortMonth(month),
+                label: selection ? `${monthTitle(month)}, ${formatMoney(part)} of ${formatMoney(value)}` : `${monthTitle(month)}, ${formatMoney(value)}`,
+              };
+            })}
+            highlight={Boolean(selection)}
+            emptyText={`No entries in the last ${range} months`}
+            onSelect={openMonth}
+          />
+        </LimeCard>
+      </Rise>
+      <Rise index={1}>
+        <Card style={{ gap: 12 }}>
+          <Text size={18} medium accessibilityRole="header">By category</Text>
+          <RankedList items={rankedTotals("category", inRange, earlier)} selected={selection?.field === "category" ? selection.name : null} onSelect={toggle("category")} />
+        </Card>
+      </Rise>
+      <Rise index={2}>
+        <Card style={{ gap: 12 }}>
+          <Text size={18} medium accessibilityRole="header">By payment method</Text>
+          <RankedList items={rankedTotals("paymentMethod", inRange, earlier)} selected={selection?.field === "paymentMethod" ? selection.name : null} onSelect={toggle("paymentMethod")} />
+        </Card>
+      </Rise>
     </Page>
   );
 }

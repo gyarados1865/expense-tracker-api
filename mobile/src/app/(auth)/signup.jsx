@@ -22,8 +22,10 @@ export default function SignUp() {
     },
   });
 
+  // The headline speaks to them by name as it is typed.
+  const typedName = form.values.name.trim().slice(0, 24);
   return (
-    <SignInPage title="Create an account">
+    <SignInPage title="Create an account" headline={typedName ? `${typedName}, see where every rupee goes` : undefined}>
       <GoogleButton />
       <Field label="Name" autoComplete="name" {...form.bind("name")} />
       <Field label="Email" inputMode="email" autoCapitalize="none" autoComplete="email" autoCorrect={false} {...form.bind("email")} />
@@ -31,7 +33,7 @@ export default function SignUp() {
       <Field label="Repeat password" secret autoCapitalize="none" autoComplete="new-password" onSubmitEditing={() => form.submit()} {...form.bind("repeat")} />
       <FormProblem message={form.problem} />
       <Button kind="primary" label="Create account" busy={form.busy} onPress={() => form.submit()} />
-      <Text size={13} tone="text3">Admins can see your name, email and totals, never your entries</Text>
+      <Text size={14} tone="text3">Admins can see your name, email and totals, never your entries</Text>
       <LinkText onPress={() => router.dismissTo("/login")}>Sign in instead</LinkText>
     </SignInPage>
   );

@@ -22,6 +22,7 @@ function Screens() {
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.page } }}>
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="entry" options={{ presentation: "modal" }} />
+      <Stack.Screen name="budget" options={{ presentation: "modal" }} />
       <Stack.Protected guard={isAdmin}>
         <Stack.Screen name="users" />
         <Stack.Screen name="user" options={{ presentation: "modal" }} />
