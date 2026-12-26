@@ -2,6 +2,7 @@ const path = require("path");
 const express = require("express");
 const cors = require("cors");
 const expensesRoutes = require("./routes/expenses");
+const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -17,6 +18,9 @@ app.use("/api", expensesRoutes);
 app.get("/api", (req, res) => {
     res.json({ message: "Expense Tracker API is Running" });
 });
+
+// Must stay after every route so it receives their errors.
+app.use(errorHandler);
 
 app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
