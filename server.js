@@ -12,6 +12,12 @@ const errorHandler = require("./middleware/errorHandler");
 const app = express();
 app.disable("x-powered-by");
 
+// These answers are private, so browsers shouldn't keep a copy.
+app.use("/api", (req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+});
+
 // Sign-in routes read the raw request, so they come before express.json().
 app.all("/api/auth/*splat", async (req, res) => {
     const { handleAuth } = await import("./lib/auth.mjs");

@@ -54,7 +54,7 @@ All of them are optional on your own computer. A live site needs the first two.
 | `DATABASE_URL` | Neon (or any Postgres) connection string |
 | `BETTER_AUTH_SECRET` | Signs the login cookies. At least 32 characters |
 | `ADMIN_EMAIL` | The account with this confirmed address is an admin |
-| `GMAIL_USER`, `GMAIL_APP_PASSWORD` | Sends the one-time codes |
+| `GMAIL_USER`, `GMAIL_APP_PASSWORD` | Sends the one-time codes, at most 6 an hour to one address and 20 for one visitor |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in. The button is hidden without them |
 
 ## Put it online

@@ -16,6 +16,14 @@ const EXPENSES_TABLE = `
 
 const EXPENSES_INDEX = "create index if not exists expenses_user_date on expenses (user_id, date)";
 
+// The codes sent in the last hour. Older rows are removed as new ones come in.
+const SENT_CODES_TABLE = `
+    create table if not exists sent_codes (
+        email text not null,
+        visitor text,
+        sent_at timestamptz not null default now()
+    )`;
+
 async function migrate() {
     const { getMigrations } = await import("better-auth/db/migration");
     const { auth } = await import("../lib/auth.mjs");
@@ -23,6 +31,7 @@ async function migrate() {
     await runMigrations(); // user, session, account, verification, rateLimit
     await db.query(EXPENSES_TABLE);
     await db.query(EXPENSES_INDEX);
+    await db.query(SENT_CODES_TABLE);
 }
 
 module.exports = migrate;
