@@ -4,7 +4,6 @@
  * ExpenseAPI (api.js); no direct fetch() calls live here.
  */
 
-const MAX_LOG_ROWS = 40;
 const SEARCH_DELAY_MS = 250;
 const SUGGESTED_CATEGORIES = [
   "Food", "Transport", "Utilities", "Entertainment", "Health", "Shopping", "Rent", "Other",
@@ -49,7 +48,6 @@ const el = {
   prevPageBtn: byId("prevPageBtn"),
   nextPageBtn: byId("nextPageBtn"),
 
-  logBody: byId("logBody"),
 
   expenseDialog: byId("expenseDialog"),
   dialogTitle: byId("dialogTitle"),
@@ -633,22 +631,6 @@ async function handleLedgerClick(event) {
     showToast(`Couldn't open this expense. ${err.message}`, "error");
   }
 }
-
-// ------------------------------------------------------------ messages
-
-window.addEventListener("api-log", (event) => {
-  const { method, path, status, ok, durationMs, at } = event.detail;
-  el.logBody.prepend(
-    h("tr", {},
-      h("td", { class: "log-time" }, at.toLocaleTimeString(DATE_LOCALE)),
-      h("td", { class: "log-method" }, method),
-      h("td", { class: "log-path" }, `/api${path}`),
-      h("td", { class: ok ? "log-status" : "log-status is-error" }, status ?? "No reply"),
-      h("td", { class: "log-duration" }, `${durationMs} ms`)
-    )
-  );
-  while (el.logBody.rows.length > MAX_LOG_ROWS) el.logBody.lastElementChild.remove();
-});
 
 // ------------------------------------------------------------ wiring
 

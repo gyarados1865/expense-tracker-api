@@ -2,25 +2,19 @@
  * api.js
  * Thin wrapper around fetch() for the routes in routes/expenses.js and
  * routes/admin.js. The sign-in routes are in forms.js.
- *
- * Every call is announced as an "api-log" CustomEvent on window, which
- * app.js lists in the request log.
  */
 
 const API_BASE = "/api";
 
 /**
  * Core request helper. Every ExpenseAPI method funnels through here so
- * logging, error handling, and JSON parsing stay in one place.
+ * error handling and JSON parsing stay in one place.
  */
 async function apiRequest(method, path, body) {
   const url = `${API_BASE}${path}`;
-  const startedAt = performance.now();
 
-  let response = null;
-  let text = "";
-  let networkError = null;
-
+  let response;
+  let text;
   try {
     response = await fetch(url, {
       method,
@@ -28,24 +22,7 @@ async function apiRequest(method, path, body) {
       body: body ? JSON.stringify(body) : undefined,
     });
     text = await response.text();
-  } catch (err) {
-    networkError = err;
-  }
-
-  window.dispatchEvent(
-    new CustomEvent("api-log", {
-      detail: {
-        method,
-        path,
-        status: networkError ? null : response.status,
-        ok: networkError ? false : response.ok,
-        durationMs: Math.round(performance.now() - startedAt),
-        at: new Date(),
-      },
-    })
-  );
-
-  if (networkError) {
+  } catch {
     const err = new Error("Can't reach the server");
     err.isNetworkError = true;
     throw err;

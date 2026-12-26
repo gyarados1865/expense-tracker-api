@@ -675,16 +675,6 @@ button.category:hover, .category[aria-pressed="true"] { background: var(--raised
 .page-size, .page-controls { display: flex; align-items: center; gap: 8px; }
 .page-controls span { margin-right: 8px; font-variant-numeric: tabular-nums; }
 
-/* ============ REQUEST LOG ============ */
-.log-card { max-height: 248px; margin-top: 16px; padding: 12px 24px; overflow: auto; }
-.log { border-collapse: collapse; color: var(--text-2); font: 400 13px/20px var(--mono); }
-.log td { padding: 4px 24px 4px 0; white-space: nowrap; }
-.log-time, .log-duration { color: var(--text-3); }
-.log-duration { text-align: right; }
-.log-method { color: var(--text); }
-.log-path { width: 100%; }
-.log-status.is-error { color: var(--danger-text); }
-
 .footer { color: var(--text-3); font-size: 13px; }
 .footer code { color: var(--text-2); }
 
@@ -908,9 +898,6 @@ button.category:hover, .category[aria-pressed="true"] { background: var(--raised
   .figures .col-change { display: none; }
   .category-note { display: block; margin-left: 0; }
 
-  .log-card { padding: 12px 16px; }
-  .log td { padding-right: 16px; }
-  .log-time { display: none; }
   .control { font-size: 16px; }
   .form-field .control { height: 44px; font-size: 16px; }
   .toasts { right: 16px; bottom: 16px; left: 16px; justify-items: stretch; }
