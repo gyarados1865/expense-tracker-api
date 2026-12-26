@@ -58,6 +58,12 @@ async function apiRequest(method, path, body) {
     throw new Error(`The server sent a reply that isn't JSON (status ${response.status})`);
   }
 
+  if (response.status === 401) {
+    // The session ended. Come back to this page after signing in again.
+    window.location.assign(`/login?next=${encodeURIComponent(window.location.pathname)}`);
+    return new Promise(() => {}); // the page is leaving, so don't show an error
+  }
+
   if (!response.ok) {
     const err = new Error((data && data.message) || `Request failed with status ${response.status}`);
     err.status = response.status;
@@ -66,6 +72,13 @@ async function apiRequest(method, path, body) {
 
   return data;
 }
+
+const AccountAPI = {
+  /** GET /api/me */
+  me() {
+    return apiRequest("GET", "/me");
+  },
+};
 
 const ExpenseAPI = {
   /** GET /api/expenses, or one page of them when page and limit are both given */

@@ -14,41 +14,7 @@
 </head>
 <body>
 
-<!-- Icons from Lucide (ISC licence), drawn once and reused with <use> -->
-<svg class="sprite" aria-hidden="true">
-  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
-  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
-  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
-  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
-  <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
-  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497zM15 5l4 4"/></symbol>
-  <symbol id="i-delete" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2M10 11v6M14 11v6"/></symbol>
-  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
-  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
-  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
-</svg>
-
-<header class="topbar">
-  <div class="topbar-inner">
-    <a class="brand" href="#overview">
-      <img src="favicon.svg" alt="" width="20" height="20" />
-      ExpenseTracker
-    </a>
-    <nav class="nav" aria-label="Page sections">
-      <a href="#overview">Overview</a>
-      <a href="#expenses">Expenses</a>
-      <a href="#log">Request log</a>
-    </nav>
-    <button class="btn btn-icon btn-bare" type="button" data-theme-toggle aria-label="Switch theme">
-      <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
-      <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
-    </button>
-    <button class="btn btn-primary" id="addBtn" type="button">
-      <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
-      Add expense
-    </button>
-  </div>
-</header>
+<header class="topbar" id="topbar" data-page="book"></header>
 
 <main class="page">
 
@@ -59,10 +25,10 @@
       <div class="period-controls">
         <div class="stepper" id="monthStepper">
           <button type="button" class="btn btn-icon" id="prevMonthBtn" aria-label="Previous month">
-            <svg class="icon" aria-hidden="true"><use href="#i-left"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="icons.svg#i-left"/></svg>
           </button>
           <button type="button" class="btn btn-icon" id="nextMonthBtn" aria-label="Next month">
-            <svg class="icon" aria-hidden="true"><use href="#i-right"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="icons.svg#i-right"/></svg>
           </button>
         </div>
         <div class="segmented" role="group" aria-label="Period">
@@ -80,63 +46,7 @@
           <p class="note" id="totalNote"></p>
         </div>
 
-        <!-- A khata, the red cloth-bound account book. Its label follows the period. -->
-        <svg class="khata" viewBox="0 0 280 184" aria-hidden="true">
-          <defs>
-            <linearGradient id="khataCloth" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#ab3a2a"/>
-              <stop offset="1" stop-color="#8a2618"/>
-            </linearGradient>
-            <pattern id="khataWeave" width="3" height="3" patternUnits="userSpaceOnUse">
-              <path d="M0 .5h3" stroke="#fff" stroke-opacity=".07"/>
-              <path d="M.5 0v3" stroke="#000" stroke-opacity=".09"/>
-            </pattern>
-            <filter id="khataShadow" x="-20%" y="-200%" width="140%" height="500%">
-              <feGaussianBlur stdDeviation="6"/>
-            </filter>
-          </defs>
-          <ellipse cx="146" cy="166" rx="112" ry="7" fill="#1a1210" opacity=".28" filter="url(#khataShadow)"/>
-          <g transform="rotate(-4 140 92)">
-            <!-- back cover, then the page block showing past the front cover -->
-            <rect x="24" y="34" width="236" height="130" rx="5" fill="#6d1c11"/>
-            <rect x="26" y="30" width="230" height="129" rx="3" fill="#f3f0e8"/>
-            <path d="M28 152.5h226M28 154.5h226M28 156.5h225" stroke="#c9c3b4" stroke-width=".8"/>
-            <path d="M252.5 32v124M254.5 32v124" stroke="#d5cfc1" stroke-width=".8"/>
-            <!-- the ruled page, seen while the cover is open -->
-            <path d="M44 46h204M44 62h204M44 78h204M44 94h204M44 110h204M44 126h204M44 142h204" stroke="#d9d3c5" stroke-width="1"/>
-            <path d="M72 32v124M206 32v124" stroke="#9b2d20" stroke-opacity=".4"/>
-            <!-- front cover, hinged at the spine -->
-            <g id="khataCover" class="khata-cover">
-            <rect x="20" y="20" width="230" height="130" rx="5" fill="url(#khataCloth)"/>
-            <rect x="20" y="20" width="230" height="130" rx="5" fill="url(#khataWeave)"/>
-            <path d="M25 20.75h220" stroke="#fff" stroke-opacity=".22"/>
-            <rect x="20" y="20" width="24" height="130" rx="5" fill="#000" fill-opacity=".14"/>
-            <path d="M44.5 20v130" stroke="#000" stroke-opacity=".22"/>
-            <path d="M45.5 20v130" stroke="#fff" stroke-opacity=".12"/>
-            <!-- running stitch in white thread -->
-            <g fill="none" stroke="#f4e9d6" stroke-width="1.4" stroke-dasharray="5 3.4" stroke-linecap="round" opacity=".9">
-              <rect x="52" y="27" width="191" height="116" rx="2"/>
-              <rect x="57" y="32" width="181" height="106" rx="1"/>
-            </g>
-            <!-- paper label -->
-            <rect x="85" y="55" width="128" height="62" rx="2" fill="#000" fill-opacity=".22"/>
-            <rect x="84" y="53" width="128" height="62" rx="2" fill="#faf7f0"/>
-            <rect x="88.5" y="57.5" width="119" height="53" rx="1" fill="none" stroke="#9b2d20" stroke-opacity=".45"/>
-            <text id="khataLabel" x="148" y="87" text-anchor="middle" font-size="16" font-weight="500" fill="#2b211c"></text>
-            <path d="M118 97.5h60M118 100.5h60" stroke="#9b2d20" stroke-width="1"/>
-            <!-- cord -->
-            <g fill="none" stroke-linecap="round">
-              <path d="M228 20v130" stroke="#4d120a" stroke-opacity=".45" stroke-width="5"/>
-              <path d="M227 19v132" stroke="#eadfc8" stroke-width="3"/>
-              <path d="M227 19v132" stroke="#b8a67f" stroke-width="3" stroke-dasharray="1 3.4"/>
-              <path d="M227 84c-12-12-22-3-15 5 5 5 12 1 15-3 5 7 14 9 17 3 4-9-9-13-17-5" stroke="#4d120a" stroke-opacity=".35" stroke-width="4" transform="translate(1 1.5)"/>
-              <path d="M227 84c-12-12-22-3-15 5 5 5 12 1 15-3 5 7 14 9 17 3 4-9-9-13-17-5" stroke="#eadfc8" stroke-width="2.6"/>
-              <path d="M226 87c-3 12-9 16-8 27M228 87c4 11 2 18 8 25" stroke="#eadfc8" stroke-width="2.6"/>
-            </g>
-            <circle cx="227" cy="86" r="3.4" fill="#eadfc8"/>
-            </g>
-          </g>
-        </svg>
+        <div class="khata" id="khata"></div>
       </div>
 
       <dl class="card account-lines">
@@ -164,7 +74,7 @@
 
     <form class="filters" id="filters" role="search" aria-label="Filter expenses">
       <div class="search-field">
-        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <svg class="icon" aria-hidden="true"><use href="icons.svg#i-search"/></svg>
         <input class="control" type="search" id="fSearch" placeholder="Search titles" aria-label="Search titles" autocomplete="off" />
       </div>
       <select class="control" id="fCategory" aria-label="Category">
@@ -210,10 +120,10 @@
       <div class="page-controls">
         <span id="pageInfo"></span>
         <button type="button" class="btn btn-icon" id="prevPageBtn" aria-label="Previous page">
-          <svg class="icon" aria-hidden="true"><use href="#i-left"/></svg>
+          <svg class="icon" aria-hidden="true"><use href="icons.svg#i-left"/></svg>
         </button>
         <button type="button" class="btn btn-icon" id="nextPageBtn" aria-label="Next page">
-          <svg class="icon" aria-hidden="true"><use href="#i-right"/></svg>
+          <svg class="icon" aria-hidden="true"><use href="icons.svg#i-right"/></svg>
         </button>
       </div>
     </div>
@@ -236,7 +146,7 @@
   </section>
 
   <footer class="footer">
-    Stored in <code>data/expenses.json</code>, served from <code id="footerOrigin"></code>
+    Only you can read these entries. Admins see your totals.
   </footer>
 </main>
 
@@ -246,7 +156,7 @@
     <div class="dialog-head">
       <h2 id="dialogTitle">Add expense</h2>
       <button type="button" class="btn btn-icon btn-bare" data-close aria-label="Close">
-        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        <svg class="icon" aria-hidden="true"><use href="icons.svg#i-close"/></svg>
       </button>
     </div>
     <div class="dialog-body">
@@ -304,6 +214,8 @@
 
 <script src="js/format.js"></script>
 <script src="js/api.js"></script>
+<script src="js/khata.js"></script>
+<script src="js/shell.js"></script>
 <script src="js/charts.js"></script>
 <script src="js/app.js"></script>
 </body>

@@ -96,8 +96,6 @@ button, input, select { font: inherit; color: inherit; }
 }
 h2:focus { outline: none; }
 
-.sprite { position: absolute; width: 0; height: 0; }
-
 .sr-only {
   position: absolute;
   width: 1px;
@@ -228,6 +226,59 @@ select.control option { background: var(--surface); color: var(--text); }
   transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease);
 }
 .nav a:hover { background: var(--raised); color: var(--text); }
+.nav a[aria-current="page"] { color: var(--text); font-weight: 500; }
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--raised);
+  font-weight: 500;
+  cursor: pointer;
+}
+.menu {
+  position: fixed;
+  inset: 52px max(32px, calc((100vw - 1280px) / 2 + 32px)) auto auto;
+  min-width: 224px;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--float);
+}
+.menu:popover-open { animation: rise 180ms var(--ease); }
+.menu-who {
+  display: grid;
+  margin-bottom: 4px;
+  padding: 8px 12px 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-3);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.menu-who b { color: var(--text); font-size: 14px; font-weight: 500; }
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--text-2);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+.menu-item:hover { background: var(--raised); color: var(--text); }
 
 /* ============ PAGE ============ */
 .page {
@@ -311,7 +362,8 @@ select.control option { background: var(--surface); color: var(--text); }
 }
 .account-figure .double-rule { padding-bottom: 4px; border-bottom-width: 6px; }
 
-.khata { flex: 0 1 248px; min-width: 120px; overflow: visible; }
+.khata { flex: 0 1 248px; min-width: 120px; }
+.khata svg { display: block; width: 100%; overflow: visible; }
 .khata text { font-family: var(--sans); }
 .khata-cover { transform-box: fill-box; transform-origin: left center; }
 
@@ -607,6 +659,64 @@ button.category:hover, .category[aria-pressed="true"] { background: var(--raised
 .form-field-wide, .form-error { grid-column: 1 / -1; }
 .form-error, .dialog-body-text .form-error { color: var(--danger-text); }
 
+/* ============ SIGN-IN PAGES ============ */
+.sign-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.sign-in-form {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 32px;
+}
+.sign-in-form .brand { margin: 0 0 auto; }
+#view { display: grid; gap: 16px; margin-bottom: auto; padding: 48px 0; animation: rise 320ms var(--ease); }
+#view h1 { font-size: 28px; line-height: 36px; }
+.sign-in-intro { margin-top: -8px; color: var(--text-2); overflow-wrap: anywhere; }
+.sign-in-art { display: grid; place-items: center; border-left: 1px solid var(--line); background: var(--surface); }
+.sign-in-art .khata { width: min(68%, 440px); }
+.theme-corner { position: fixed; top: 16px; right: 16px; z-index: 5; }
+
+.stack { display: grid; gap: 16px; }
+.btn-wide { width: 100%; height: 44px; }
+.or { display: flex; align-items: center; gap: 12px; color: var(--text-3); font-size: 13px; }
+.or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+
+.field { position: relative; display: grid; gap: 8px; }
+.field label { color: var(--text-2); font-size: 13px; }
+.field-link { position: absolute; top: 0; right: 0; font-size: 13px; }
+.input-box { position: relative; }
+.input-box .control { width: 100%; height: 44px; }
+.input-box .btn { position: absolute; top: 4px; right: 4px; }
+.input-box .btn:hover { background: none; }
+.input-box .control[type="password"], .input-box:has(.btn) .control { padding-right: 44px; }
+.control[aria-invalid="true"] { border-color: var(--danger-text); }
+.field-hint, .field-error { font-size: 13px; }
+.field-hint { color: var(--text-3); }
+.field-error { color: var(--danger-text); }
+.field-error:empty { display: none; }
+/* The rule and the problem say the same thing, so show only the problem. */
+.field:has([aria-invalid="true"]) .field-hint { display: none; }
+.form-problem { padding: 12px 16px; border: 1px solid var(--line-strong); border-radius: var(--radius-control); }
+.code-input { font-family: var(--mono); font-size: 20px; letter-spacing: 8px; }
+
+.link, .sign-in a:not(.brand) {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.link:hover, .sign-in a:not(.brand):hover { text-decoration-color: currentColor; }
+
 /* ============ MESSAGES ============ */
 .toasts {
   position: fixed;
@@ -647,6 +757,12 @@ button.category:hover, .category[aria-pressed="true"] { background: var(--raised
 @media (max-width: 720px) {
   html { scroll-padding-top: 112px; }
 
+  .sign-in { grid-template-columns: minmax(0, 1fr); }
+  .sign-in-form { padding: 20px 16px; }
+  .sign-in-art { display: none; }
+  #view { padding: 40px 0; }
+
+  .menu { right: 16px; }
   .topbar-inner { flex-wrap: wrap; height: auto; padding: 8px 16px 4px; }
   .brand { margin-right: auto; }
   .nav { order: 1; width: 100%; margin: 0 -12px; }

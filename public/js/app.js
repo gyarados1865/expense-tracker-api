@@ -11,6 +11,7 @@ const SUGGESTED_CATEGORIES = [
 ];
 
 const byId = (id) => document.getElementById(id);
+const khata = createKhata(byId("khata"));
 
 const el = {
   periodTitle: byId("periodTitle"),
@@ -28,8 +29,6 @@ const el = {
   statHigh: byId("statHigh"),
   lastLineLabel: byId("lastLineLabel"),
   lastLineValue: byId("lastLineValue"),
-  khataCover: byId("khataCover"),
-  khataLabel: byId("khataLabel"),
 
   chartTitle: byId("chartTitle"),
   chart: byId("chart"),
@@ -52,9 +51,7 @@ const el = {
   nextPageBtn: byId("nextPageBtn"),
 
   logBody: byId("logBody"),
-  footerOrigin: byId("footerOrigin"),
 
-  addBtn: byId("addBtn"),
   expenseDialog: byId("expenseDialog"),
   dialogTitle: byId("dialogTitle"),
   expenseForm: byId("expenseForm"),
@@ -240,28 +237,6 @@ function tweenMoney(node, target) {
   }, duration + 100);
 }
 
-/** Opens the book, changes the label behind the cover, and closes it again. */
-function setKhataLabel(text) {
-  if (el.khataLabel.textContent === text) return;
-  const isFirst = el.khataLabel.textContent === "";
-  if (isFirst || !canAnimate() || !el.khataCover.animate) {
-    el.khataLabel.textContent = text;
-    return;
-  }
-  el.khataCover.animate(
-    [
-      { transform: "scaleX(1) skewY(0deg)", easing: "cubic-bezier(0.55, 0, 0.8, 0.4)" },
-      { transform: "scaleX(0.06) skewY(-10deg)", easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
-      { transform: "scaleX(1) skewY(0deg)" },
-    ],
-    { duration: 720 }
-  );
-  clearTimeout(setKhataLabel.timer);
-  setKhataLabel.timer = setTimeout(() => {
-    el.khataLabel.textContent = text;
-  }, 340);
-}
-
 function renderPeriod() {
   const isMonth = state.period === "month";
   el.periodTitle.replaceChildren(
@@ -276,7 +251,7 @@ function renderPeriod() {
   el.monthStepper.hidden = !isMonth;
   el.prevMonthBtn.disabled = state.monthKey <= first;
   el.nextMonthBtn.disabled = state.monthKey >= last;
-  setKhataLabel(isMonth ? monthTitle(state.monthKey) : "All time");
+  khata.turnTo(isMonth ? monthTitle(state.monthKey) : "All time");
 }
 
 function renderAccount() {
@@ -730,8 +705,10 @@ window.addEventListener("api-log", (event) => {
 
 // ------------------------------------------------------------ wiring
 
-function init() {
-  el.footerOrigin.textContent = window.location.origin;
+async function init() {
+  const addBtn = h("button", { class: "btn btn-primary", id: "addBtn", type: "button", onclick: () => openExpenseDialog() },
+    icon("plus"), "Add expense");
+  await showTopbar(addBtn);
 
   el.prevMonthBtn.addEventListener("click", () => setPeriod("month", shiftMonth(state.monthKey, -1)));
   el.nextMonthBtn.addEventListener("click", () => setPeriod("month", shiftMonth(state.monthKey, 1)));
@@ -768,7 +745,6 @@ function init() {
   el.prevPageBtn.addEventListener("click", () => goToPage(state.page - 1));
   el.nextPageBtn.addEventListener("click", () => goToPage(state.page + 1));
 
-  el.addBtn.addEventListener("click", () => openExpenseDialog());
   el.expenseForm.addEventListener("submit", handleFormSubmit);
   el.ledger.addEventListener("click", handleLedgerClick);
   el.confirmDeleteBtn.addEventListener("click", handleDelete);
