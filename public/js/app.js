@@ -31,6 +31,10 @@ const el = {
   khataCover: byId("khataCover"),
   khataLabel: byId("khataLabel"),
 
+  chartTitle: byId("chartTitle"),
+  chart: byId("chart"),
+  categories: byId("categories"),
+
   expensesTitle: byId("expensesTitle"),
   filters: byId("filters"),
   fSearch: byId("fSearch"),
@@ -319,6 +323,70 @@ function renderAccount() {
   }
 }
 
+function dailyBars() {
+  const totals = new Map();
+  for (const expense of expensesInMonth(state.monthKey)) {
+    const day = totals.get(expense.date) || { value: 0, count: 0 };
+    totals.set(expense.date, { value: day.value + expense.amount, count: day.count + 1 });
+  }
+  const [year, month] = state.monthKey.split("-").map(Number);
+  const dayCount = new Date(year, month, 0).getDate();
+
+  return Array.from({ length: dayCount }, (_, index) => {
+    const date = `${state.monthKey}-${String(index + 1).padStart(2, "0")}`;
+    const { value, count } = totals.get(date) || { value: 0, count: 0 };
+    return {
+      key: date,
+      // The 1st, then every fifth day. The 30th would crowd a 31st, so it stays.
+      tick: index === 0 || (index + 1) % 5 === 0 ? String(index + 1) : "",
+      name: formatDate(date, { weekday: "short", day: "numeric", month: "long" }).replace(",", ""),
+      value,
+      count,
+    };
+  });
+}
+
+function monthlyBars() {
+  const { first, last } = monthRange();
+  const bars = [];
+  for (let key = first; key <= last; key = shiftMonth(key, 1)) {
+    const expenses = expensesInMonth(key);
+    bars.push({
+      key,
+      tick: parseIsoDate(`${key}-01`).toLocaleDateString(DATE_LOCALE, { month: "short" }),
+      name: monthTitle(key),
+      value: sumAmounts(expenses),
+      count: expenses.length,
+    });
+  }
+  return bars.slice(-24); // two years stay readable
+}
+
+function renderCharts() {
+  const isMonth = state.period === "month";
+  el.chartTitle.textContent = isMonth ? "Spending by day" : "Spending by month";
+  renderBarChart(el.chart, {
+    bars: isMonth ? dailyBars() : monthlyBars(),
+    selected: isMonth ? state.filters.date : "",
+    emptyText: `No entries in ${periodName()}`,
+    onSelect: (key) => {
+      if (isMonth) setFilters({ date: state.filters.date === key ? "" : key });
+      else setPeriod("month", key);
+    },
+  });
+
+  const totals = new Map();
+  for (const expense of periodExpenses()) {
+    const name = String(expense.category);
+    totals.set(name, (totals.get(name) || 0) + expense.amount);
+  }
+  renderCategories(el.categories, {
+    totals: [...totals].map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value),
+    selected: state.filters.category,
+    onSelect: (name) => setFilters({ category: state.filters.category === name ? "" : name }),
+  });
+}
+
 // ------------------------------------------------------------ filters
 
 function renderFilters() {
@@ -504,6 +572,7 @@ function goToPage(page) {
 function render() {
   renderPeriod();
   renderAccount();
+  renderCharts();
   renderFilters();
   renderLedger();
   state.changedId = null;

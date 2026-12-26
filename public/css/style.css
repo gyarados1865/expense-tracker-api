@@ -19,6 +19,7 @@
   --text-2: #525255;
   --text-3: #6b6b70;
 
+  --bar: #a3a3a9;
   --accent: #9b2d20;
   --accent-wash: rgba(155, 45, 32, 0.1);
   --solid: #171717;
@@ -53,6 +54,7 @@
   --text-2: #a8a8ad;
   --text-3: #909096;
 
+  --bar: #6f6f77;
   --accent: #d4604b;
   --accent-wash: rgba(212, 96, 75, 0.16);
   --solid: #ededed;
@@ -333,6 +335,135 @@ select.control option { background: var(--surface); color: var(--text); }
 }
 .account-lines dd .quiet { font-weight: 400; }
 
+.panel { display: flex; flex-direction: column; padding: 20px 24px 24px; }
+.panel h2 { font-size: 16px; line-height: 24px; }
+
+/* ============ BAR CHART ============ */
+/* Grows to match the category list beside it. */
+.chart { position: relative; display: flex; flex: 1; flex-direction: column; margin-top: 24px; }
+.chart-plot {
+  position: relative;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  flex: 1 0 224px;
+  margin-left: 48px;
+}
+.chart-line {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--line);
+  pointer-events: none;
+}
+.chart-line:first-child { border-color: var(--line-strong); }
+.chart-line span {
+  position: absolute;
+  top: -8px;
+  right: 100%;
+  width: 48px;
+  padding-right: 12px;
+  color: var(--text-3);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.chart-slot { position: relative; }
+/* The whole column answers the pointer, not only the painted bar. */
+.chart-bar {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+  transition: background-color var(--fast) var(--ease);
+}
+.chart-bar:hover { background: var(--raised); }
+.chart-bar i {
+  width: 62%;
+  max-width: 24px;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--bar);
+  transform-origin: bottom;
+}
+.chart-bar.is-lead i { background: var(--accent); }
+.chart.is-entering .chart-bar i {
+  animation: grow 460ms var(--ease) both;
+  animation-delay: calc(var(--i) * 8ms);
+}
+@keyframes grow {
+  from { transform: scaleY(0); }
+}
+.has-tip .chart-value { opacity: 0; }
+.chart-value {
+  position: absolute;
+  bottom: calc(var(--h) + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.chart-slot:first-child .chart-value, .chart-slot:nth-child(2) .chart-value { left: 0; transform: none; }
+.chart-slot:nth-last-child(-n + 2) .chart-value { right: 0; left: auto; transform: none; }
+.chart-tick {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--text-3);
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.chart-foot { height: 24px; }
+.chart-empty { display: grid; flex: 1; place-items: center; min-height: 248px; color: var(--text-3); }
+
+.chart-tip {
+  position: absolute;
+  z-index: 2;
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  background: var(--solid);
+  color: var(--on-solid);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.chart-tip b { display: block; font-size: 14px; font-weight: 500; line-height: 20px; }
+
+/* ============ CATEGORIES ============ */
+.categories { display: grid; gap: 4px; margin: 12px -12px 0; padding: 0; list-style: none; }
+.category {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 12px 8px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  text-align: left;
+}
+button.category { cursor: pointer; transition: background-color var(--fast) var(--ease); }
+button.category:hover, .category[aria-pressed="true"] { background: var(--raised); }
+.category[aria-pressed="true"] { font-weight: 500; }
+.category-value { font-variant-numeric: tabular-nums; }
+.category-track { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--raised); }
+.category:hover .category-track, .category[aria-pressed="true"] .category-track { background: var(--line-strong); }
+.category-track i { display: block; height: 100%; border-radius: 2px; background: var(--bar); }
+.category.is-rest { color: var(--text-3); }
+
 /* ============ FILTERS ============ */
 .filters {
   display: flex;
@@ -526,6 +657,10 @@ select.control option { background: var(--surface); color: var(--text); }
   .account-figure { font-size: 32px; line-height: 40px; }
   .khata { flex-basis: 112px; min-width: 96px; }
   .account-lines { padding: 4px 20px; }
+  .panel { padding: 16px 20px 20px; }
+  .chart-plot { flex-basis: 176px; margin-left: 40px; }
+  .chart-line span { width: 40px; padding-right: 8px; }
+  .chart-empty { min-height: 200px; }
 
   .search-field { flex-basis: 100%; max-width: none; }
   .filters .control { height: 40px; font-size: 16px; }
