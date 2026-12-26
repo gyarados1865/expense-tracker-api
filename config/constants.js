@@ -9,4 +9,7 @@ const LIMITS = {
     amount: 999999999999 // what the numeric(14,2) column can hold
 };
 
-module.exports = { PAYMENT_METHODS, LIMITS };
+// Months in the admin figures start at midnight here.
+const REPORT_TIME_ZONE = "Asia/Karachi";
+
+module.exports = { PAYMENT_METHODS, LIMITS, REPORT_TIME_ZONE };

@@ -4,13 +4,13 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>ExpenseTracker</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="/css/style.css" />
 <!-- Runs before the body so the saved theme is set on the first paint -->
-<script src="js/theme.js"></script>
+<script src="/js/theme.js"></script>
 </head>
 <body>
 
@@ -25,10 +25,10 @@
       <div class="period-controls">
         <div class="stepper" id="monthStepper">
           <button type="button" class="btn btn-icon" id="prevMonthBtn" aria-label="Previous month">
-            <svg class="icon" aria-hidden="true"><use href="icons.svg#i-left"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-left"/></svg>
           </button>
           <button type="button" class="btn btn-icon" id="nextMonthBtn" aria-label="Next month">
-            <svg class="icon" aria-hidden="true"><use href="icons.svg#i-right"/></svg>
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-right"/></svg>
           </button>
         </div>
         <div class="segmented" role="group" aria-label="Period">
@@ -74,7 +74,7 @@
 
     <form class="filters" id="filters" role="search" aria-label="Filter expenses">
       <div class="search-field">
-        <svg class="icon" aria-hidden="true"><use href="icons.svg#i-search"/></svg>
+        <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-search"/></svg>
         <input class="control" type="search" id="fSearch" placeholder="Search titles" aria-label="Search titles" autocomplete="off" />
       </div>
       <select class="control" id="fCategory" aria-label="Category">
@@ -120,10 +120,10 @@
       <div class="page-controls">
         <span id="pageInfo"></span>
         <button type="button" class="btn btn-icon" id="prevPageBtn" aria-label="Previous page">
-          <svg class="icon" aria-hidden="true"><use href="icons.svg#i-left"/></svg>
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-left"/></svg>
         </button>
         <button type="button" class="btn btn-icon" id="nextPageBtn" aria-label="Next page">
-          <svg class="icon" aria-hidden="true"><use href="icons.svg#i-right"/></svg>
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-right"/></svg>
         </button>
       </div>
     </div>
@@ -156,7 +156,7 @@
     <div class="dialog-head">
       <h2 id="dialogTitle">Add expense</h2>
       <button type="button" class="btn btn-icon btn-bare" data-close aria-label="Close">
-        <svg class="icon" aria-hidden="true"><use href="icons.svg#i-close"/></svg>
+        <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-close"/></svg>
       </button>
     </div>
     <div class="dialog-body">
@@ -212,11 +212,12 @@
 
 <div class="toasts" id="toasts" role="status"></div>
 
-<script src="js/format.js"></script>
-<script src="js/api.js"></script>
-<script src="js/khata.js"></script>
-<script src="js/shell.js"></script>
-<script src="js/charts.js"></script>
-<script src="js/app.js"></script>
+<script src="/js/format.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/khata.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/js/shell.js"></script>
+<script src="/js/charts.js"></script>
+<script src="/js/app.js"></script>
 </body>
 </html>

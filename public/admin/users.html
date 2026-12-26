@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Users - ExpenseTracker</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css" />
+<!-- Runs before the body so the saved theme is set on the first paint -->
+<script src="/js/theme.js"></script>
+</head>
+<body>
+
+<header class="topbar" id="topbar" data-page="users" data-area="admin"></header>
+
+<main class="page">
+  <section aria-labelledby="pageTitle">
+    <div class="period">
+      <h1 id="pageTitle">Users</h1>
+      <p class="note" id="peopleCount" role="status"></p>
+    </div>
+
+    <form class="filters" id="filters" role="search" aria-label="Filter users">
+      <div class="search-field">
+        <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-search"/></svg>
+        <input class="control" type="search" id="search" placeholder="Search names and emails" aria-label="Search names and emails" autocomplete="off" />
+      </div>
+      <select class="control" id="show" aria-label="Show">
+        <option value="all">Everyone</option>
+        <option value="admins">Admins</option>
+        <option value="blocked">Blocked</option>
+        <option value="unconfirmed">Not confirmed</option>
+      </select>
+    </form>
+
+    <div class="card ledger-card">
+      <table class="ledger people" id="people" aria-labelledby="pageTitle" hidden>
+        <thead>
+          <tr>
+            <th scope="col" class="col-title">User</th>
+            <th scope="col" class="col-category">Status</th>
+            <th scope="col" class="col-payment">Joined</th>
+            <th scope="col" class="col-active">Last active</th>
+            <th scope="col" class="col-amount">Total</th>
+            <th scope="col" class="col-actions"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody id="peopleBody"></tbody>
+      </table>
+      <div class="empty" id="peopleEmpty"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    Totals only. Admins never see single entries.
+  </footer>
+</main>
+
+<dialog class="dialog" id="manageDialog" aria-labelledby="manageTitle">
+  <div class="dialog-head">
+    <h2 id="manageTitle"></h2>
+    <button type="button" class="btn btn-icon btn-bare" data-close aria-label="Close" autofocus>
+      <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-close"/></svg>
+    </button>
+  </div>
+  <div class="dialog-body dialog-body-text">
+    <dl class="facts" id="manageFacts"></dl>
+    <p class="note" id="manageNote"></p>
+    <p class="form-error" id="manageError" role="alert" hidden></p>
+  </div>
+  <div class="dialog-actions" id="manageActions">
+    <button type="button" class="btn btn-danger" id="blockBtn">Block</button>
+    <button type="button" class="btn" id="roleBtn">Make admin</button>
+  </div>
+</dialog>
+
+<div class="toasts" id="toasts" role="status"></div>
+
+<script src="/js/format.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/js/shell.js"></script>
+<script src="/js/admin-users.js"></script>
+</body>
+</html>

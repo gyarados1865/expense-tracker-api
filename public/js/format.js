@@ -72,10 +72,19 @@ function formatDate(iso, options) {
   return date ? date.toLocaleDateString(DATE_LOCALE, options) : String(iso);
 }
 
+/** A moment the server recorded, such as a sign-up, as a local date. */
+function formatInstant(instant) {
+  return new Date(instant).toLocaleDateString(DATE_LOCALE, { day: "numeric", month: "short", year: "numeric" });
+}
+
 // ---------------------------------------------------------------- words
 
+function countOf(count, one, many) {
+  return `${count.toLocaleString("en-PK")} ${count === 1 ? one : many}`;
+}
+
 function countEntries(count) {
-  return `${count.toLocaleString("en-PK")} ${count === 1 ? "entry" : "entries"}`;
+  return countOf(count, "entry", "entries");
 }
 
 // ---------------------------------------------------------------- DOM
@@ -101,7 +110,7 @@ function icon(name) {
   svg.setAttribute("class", "icon");
   svg.setAttribute("aria-hidden", "true");
   const use = document.createElementNS(svgNs, "use");
-  use.setAttribute("href", `icons.svg#i-${name}`);
+  use.setAttribute("href", `/icons.svg#i-${name}`);
   svg.append(use);
   return svg;
 }

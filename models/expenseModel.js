@@ -92,6 +92,21 @@ async function getSummary(userId) {
     return { ...rows[0], highestExpense: highest[0] || null };
 }
 
+/** One row per month, category and payment method, for the trends page. */
+async function getTrends(userId) {
+    const { rows } = await db.query(
+        `select to_char(date, 'YYYY-MM') as month,
+                category,
+                payment_method as "paymentMethod",
+                sum(amount)::float8 as amount,
+                count(*)::int as entries
+         from expenses where user_id = $1
+         group by 1, 2, 3 order by 1, 2, 3`,
+        [userId]
+    );
+    return rows;
+}
+
 async function addExpense(userId, { title, amount, category, paymentMethod, date }) {
     const { rows } = await db.query(
         `insert into expenses (user_id, title, amount, category, payment_method, date)
@@ -126,6 +141,7 @@ module.exports = {
     getExpensesByDate,
     searchExpensesByTitle,
     getSummary,
+    getTrends,
     addExpense,
     updateExpense,
     deleteExpense

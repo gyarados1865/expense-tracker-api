@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Account - ExpenseTracker</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css" />
+<!-- Runs before the body so the saved theme is set on the first paint -->
+<script src="/js/theme.js"></script>
+</head>
+<body>
+
+<header class="topbar" id="topbar" data-page="account"></header>
+
+<main class="page">
+  <section aria-labelledby="pageTitle">
+    <div class="period">
+      <h1 id="pageTitle">Account</h1>
+    </div>
+
+    <div class="settings" id="content">
+      <div class="card setting">
+        <h2>Profile</h2>
+        <div class="stack">
+          <dl class="facts">
+            <div><dt>Email</dt><dd id="email"></dd></div>
+            <div><dt>Ways to sign in</dt><dd id="methods"></dd></div>
+          </dl>
+          <div id="nameForm"></div>
+        </div>
+      </div>
+      <div class="card setting">
+        <h2>Password</h2>
+        <div class="stack" id="passwordForm"></div>
+      </div>
+      <div class="card setting">
+        <h2>Who sees what</h2>
+        <p class="label">Only you can read your entries. Admins see your name, email, number of entries and total.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="/js/format.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/account-rules.js"></script>
+<script src="/js/forms.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/js/shell.js"></script>
+<script src="/js/account.js"></script>
+</body>
+</html>

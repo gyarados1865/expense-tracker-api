@@ -35,6 +35,10 @@ async function searchExpensesByTitle(req, res) {
     res.json(expenses);
 }
 
+async function getTrends(req, res) {
+    res.json(await expenseModel.getTrends(req.user.id));
+}
+
 async function getSummary(req, res) {
     const summary = await expenseModel.getSummary(req.user.id);
     res.json(summary);
@@ -73,6 +77,7 @@ module.exports = {
     getExpensesByDate,
     searchExpensesByTitle,
     getSummary,
+    getTrends,
     createExpense,
     updateExpense,
     deleteExpense

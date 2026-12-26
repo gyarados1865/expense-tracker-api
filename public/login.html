@@ -4,33 +4,34 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Sign in - ExpenseTracker</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="/css/style.css" />
 <!-- Runs before the body so the saved theme is set on the first paint -->
-<script src="js/theme.js"></script>
+<script src="/js/theme.js"></script>
 </head>
 <body class="sign-in-page">
 
 <button type="button" class="btn btn-icon btn-bare theme-corner" data-theme-toggle aria-label="Switch theme">
-  <svg class="icon icon-sun" aria-hidden="true"><use href="icons.svg#i-sun"/></svg>
-  <svg class="icon icon-moon" aria-hidden="true"><use href="icons.svg#i-moon"/></svg>
+  <svg class="icon icon-sun" aria-hidden="true"><use href="/icons.svg#i-sun"/></svg>
+  <svg class="icon icon-moon" aria-hidden="true"><use href="/icons.svg#i-moon"/></svg>
 </button>
 
 <main class="sign-in">
   <div class="sign-in-form">
-    <a class="brand" href="/login"><img src="favicon.svg" alt="" width="20" height="20" /> ExpenseTracker</a>
+    <a class="brand" href="/login"><img src="/favicon.svg" alt="" width="20" height="20" /> ExpenseTracker</a>
     <!-- js/sign-in.js draws the form for this page here -->
     <div id="view" data-start="login"></div>
   </div>
   <div class="sign-in-art" aria-hidden="true"><div class="khata" id="khata"></div></div>
 </main>
 
-<script src="js/format.js"></script>
-<script src="js/account-rules.js"></script>
-<script src="js/khata.js"></script>
-<script src="js/sign-in.js"></script>
+<script src="/js/format.js"></script>
+<script src="/js/account-rules.js"></script>
+<script src="/js/khata.js"></script>
+<script src="/js/forms.js"></script>
+<script src="/js/sign-in.js"></script>
 </body>
 </html>

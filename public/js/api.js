@@ -1,7 +1,7 @@
 /**
  * api.js
- * Thin wrapper around fetch() for every route exposed by the Express
- * backend (routes/expenses.js -> controllers/expenseController.js).
+ * Thin wrapper around fetch() for the routes in routes/expenses.js and
+ * routes/admin.js. The sign-in routes are in forms.js.
  *
  * Every call is announced as an "api-log" CustomEvent on window, which
  * app.js lists in the request log.
@@ -80,6 +80,24 @@ const AccountAPI = {
   },
 };
 
+/** Only admins get an answer from these. */
+const AdminAPI = {
+  /** GET /api/admin/users */
+  getUsers() {
+    return apiRequest("GET", "/admin/users");
+  },
+
+  /** PATCH /api/admin/users/:id  { role } or { blocked } */
+  updateUser(id, changes) {
+    return apiRequest("PATCH", `/admin/users/${encodeURIComponent(id)}`, changes);
+  },
+
+  /** GET /api/admin/activity */
+  getActivity() {
+    return apiRequest("GET", "/admin/activity");
+  },
+};
+
 const ExpenseAPI = {
   /** GET /api/expenses, or one page of them when page and limit are both given */
   getAll({ page, limit } = {}) {
@@ -113,6 +131,11 @@ const ExpenseAPI = {
   /** GET /api/expenses/search/:title */
   searchByTitle(title) {
     return apiRequest("GET", `/expenses/search/${encodeURIComponent(title)}`);
+  },
+
+  /** GET /api/expenses/trends */
+  getTrends() {
+    return apiRequest("GET", `/expenses/trends`);
   },
 
   /** GET /api/expenses/summary */

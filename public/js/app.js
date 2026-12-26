@@ -10,7 +10,6 @@ const SUGGESTED_CATEGORIES = [
   "Food", "Transport", "Utilities", "Entertainment", "Health", "Shopping", "Rent", "Other",
 ];
 
-const byId = (id) => document.getElementById(id);
 const khata = createKhata(byId("khata"));
 
 const el = {
@@ -70,8 +69,6 @@ const el = {
   deleteText: byId("deleteText"),
   deleteError: byId("deleteError"),
   confirmDeleteBtn: byId("confirmDeleteBtn"),
-
-  toasts: byId("toasts"),
 };
 
 const state = {
@@ -133,8 +130,8 @@ function knownCategories() {
 // ------------------------------------------------------------ loading
 
 function newestFirst(expenses) {
-  // Later entries sit at the end of the file, so reversing first puts the most
-  // recently added on top within a day. The sort is stable and keeps that.
+  // The API lists later entries last, so reversing first puts the most recently
+  // added on top within a day. The sort is stable and keeps that.
   return [...expenses].reverse().sort((a, b) => String(b.date).localeCompare(String(a.date)));
 }
 
@@ -150,6 +147,10 @@ async function loadExpenses() {
     if (isFirstLoad) {
       const latest = state.expenses.map((expense) => monthKeyOf(expense.date)).find(Boolean);
       if (latest) state.monthKey = latest;
+      // The trends page links to a month with /?month=2026-07
+      const asked = new URLSearchParams(window.location.search).get("month");
+      const { first, last } = monthRange();
+      if (monthKeyOf(`${asked}-01`) && asked >= first && asked <= last) state.monthKey = asked;
     }
     if (state.filters.category && !knownCategories().includes(state.filters.category)) {
       state.filters.category = "";
@@ -204,39 +205,6 @@ async function loadMatches() {
 
 // ------------------------------------------------------------ overview
 
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-const canAnimate = () => !reducedMotion.matches && !document.hidden;
-
-/** Counts a figure from the value it shows now to the new one. */
-function tweenMoney(node, target) {
-  const from = Number(node.dataset.value || 0);
-  node.dataset.value = target;
-  cancelAnimationFrame(Number(node.dataset.frame || 0));
-  clearTimeout(Number(node.dataset.timer || 0));
-
-  if (from === target || !canAnimate()) {
-    node.textContent = formatMoney(target);
-    return;
-  }
-
-  const duration = 500;
-  const startedAt = performance.now();
-  const step = (now) => {
-    const progress = Math.min((now - startedAt) / duration, 1);
-    const eased = 1 - (1 - progress) ** 4;
-    node.textContent = progress < 1
-      ? formatMoney(Math.round(from + (target - from) * eased))
-      : formatMoney(target);
-    if (progress < 1) node.dataset.frame = requestAnimationFrame(step);
-  };
-  node.dataset.frame = requestAnimationFrame(step);
-  // Frames stop when the tab is hidden, so make sure the real figure lands.
-  node.dataset.timer = setTimeout(() => {
-    cancelAnimationFrame(Number(node.dataset.frame));
-    node.textContent = formatMoney(target);
-  }, duration + 100);
-}
-
 function renderPeriod() {
   const isMonth = state.period === "month";
   el.periodTitle.replaceChildren(
@@ -260,7 +228,7 @@ function renderAccount() {
   const isMonth = state.period === "month";
 
   el.totalLabel.textContent = isMonth ? `Spent in ${monthName(state.monthKey)}` : "Spent in total";
-  tweenMoney(el.statTotal, total);
+  tweenFigure(el.statTotal, total);
 
   if (isMonth) {
     const previousKey = shiftMonth(state.monthKey, -1);
@@ -450,18 +418,6 @@ function groupByDate(expenses) {
     days.get(expense.date).push(expense);
   }
   return days;
-}
-
-function emptyMessage(title, text, ...buttons) {
-  return [
-    h("p", { class: "empty-title" }, title),
-    text ? h("p", { class: "note" }, text) : null,
-    buttons.length ? h("div", { class: "empty-actions" }, buttons) : null,
-  ].filter(Boolean);
-}
-
-function button(label, onclick) {
-  return h("button", { type: "button", class: "btn", onclick }, label);
 }
 
 function emptyContent() {
@@ -680,15 +636,6 @@ async function handleLedgerClick(event) {
 
 // ------------------------------------------------------------ messages
 
-function showToast(message, type = "done") {
-  const toast = h("div", { class: `toast toast-${type}` }, type === "error" ? icon("alert") : null, message);
-  el.toasts.append(toast);
-  setTimeout(() => {
-    toast.classList.add("is-leaving");
-    setTimeout(() => toast.remove(), 200);
-  }, type === "error" ? 6000 : 3200);
-}
-
 window.addEventListener("api-log", (event) => {
   const { method, path, status, ok, durationMs, at } = event.detail;
   el.logBody.prepend(
@@ -749,19 +696,7 @@ async function init() {
   el.ledger.addEventListener("click", handleLedgerClick);
   el.confirmDeleteBtn.addEventListener("click", handleDelete);
 
-  document.querySelectorAll("dialog").forEach((dialog) => {
-    // The backdrop reports the dialog itself as the target. Check where the press
-    // began too, or selecting text and letting go outside would close the form.
-    let pressedBackdrop = false;
-    dialog.addEventListener("pointerdown", (event) => {
-      pressedBackdrop = event.target === dialog;
-    });
-    dialog.addEventListener("click", (event) => {
-      const onBackdrop = pressedBackdrop && event.target === dialog;
-      if (onBackdrop || event.target.closest("[data-close]")) dialog.close();
-    });
-  });
-
+  wireDialogs();
   renderLedger();
   refresh();
 }

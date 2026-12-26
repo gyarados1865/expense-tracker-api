@@ -5,7 +5,9 @@ const { toNodeHandler } = require("better-auth/node");
 const env = require("./config/env");
 const { auth, googleEnabled } = require("./lib/auth");
 const { canSendMail } = require("./lib/mailer");
-const { requireUser } = require("./middleware/requireUser");
+const { requireUser, requireAdmin } = require("./middleware/requireUser");
+const rejectNullCharacters = require("./middleware/rejectNullCharacters");
+const adminRoutes = require("./routes/admin");
 const expensesRoutes = require("./routes/expenses");
 const errorHandler = require("./middleware/errorHandler");
 
@@ -17,6 +19,7 @@ app.all("/api/auth/*splat", toNodeHandler(auth));
 
 app.use(cors());
 app.use(express.json());
+app.use(rejectNullCharacters);
 
 // Serve the pages. "extensions" lets /login open public/login.html.
 app.use(express.static(path.join(__dirname, "public"), { extensions: ["html"] }));
@@ -34,6 +37,7 @@ app.get("/api/me", requireUser, (req, res) => {
     res.json(req.user);
 });
 
+app.use("/api/admin", requireUser, requireAdmin, adminRoutes);
 app.use("/api", requireUser, expensesRoutes);
 
 // Must stay after every route so it receives their errors.

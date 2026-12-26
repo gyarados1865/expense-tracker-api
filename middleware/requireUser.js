@@ -1,13 +1,6 @@
 const { fromNodeHeaders } = require("better-auth/node");
 const { auth } = require("../lib/auth");
-const env = require("../config/env");
-
-// ADMIN_EMAIL only counts once the address is confirmed. Otherwise anyone
-// could sign up with it and become an admin.
-function roleOf(user) {
-    const isOwner = user.emailVerified && env.adminEmail && user.email.toLowerCase() === env.adminEmail;
-    return isOwner || user.role === "admin" ? "admin" : "user";
-}
+const { roleOf } = require("../lib/roles");
 
 async function requireUser(req, res, next) {
     const session = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
