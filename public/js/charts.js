@@ -1,7 +1,7 @@
 /**
  * charts.js
- * The bar chart and the category list. Both only draw what they are given
- * and report clicks back; app.js owns the data.
+ * The bar chart and the ranked list. Both only draw what they are given and
+ * report clicks back; the page scripts own the data.
  */
 
 const SHOWN_CATEGORIES = 6;
@@ -18,11 +18,10 @@ function axisLabel(value, max) {
   return value === 0 ? "0" : `${(value / 1000).toLocaleString("en-PK")}K`;
 }
 
-function tooltipFor(bar) {
-  return h("div", { class: "chart-tip", "aria-hidden": "true" },
-    h("b", {}, formatMoney(bar.value)),
-    `${bar.name}, ${countEntries(bar.count)}`
-  );
+/** What the tooltip and screen readers say about a bar: the figure, then the rest. */
+function describeMoney(bar, highlight) {
+  if (highlight) return [`${formatMoney(bar.part)} on ${highlight}`, `${bar.name}, of ${formatMoney(bar.value)}`];
+  return [formatMoney(bar.value), `${bar.name}, ${countEntries(bar.count)}`];
 }
 
 function placeTooltip(root, slot, tip) {
@@ -38,10 +37,12 @@ function placeTooltip(root, slot, tip) {
 }
 
 /**
- * bars: [{ key, tick, name, value, count }]
+ * bars: [{ key, tick, name, value, count, part }]
  * The selected bar takes the accent, or the highest one when none is selected.
+ * With `highlight` set, the accent marks each bar's `part` instead.
+ * Without onSelect the bars only show their figures.
  */
-function renderBarChart(root, { bars, selected, emptyText, onSelect }) {
+function renderBarChart(root, { bars, selected, highlight, emptyText, onSelect, describe = describeMoney, format = formatNumber }) {
   const highest = Math.max(0, ...bars.map((bar) => bar.value));
   if (!highest) {
     root.replaceChildren(h("p", { class: "chart-empty" }, emptyText));
@@ -51,7 +52,10 @@ function renderBarChart(root, { bars, selected, emptyText, onSelect }) {
 
   const step = niceStep(highest / 4);
   const max = Math.ceil(highest / step) * step;
-  const lead = bars.find((bar) => bar.key === selected && bar.value) || bars.find((bar) => bar.value === highest);
+  const highestPart = highlight ? Math.max(...bars.map((bar) => bar.part)) : 0;
+  const lead = highlight
+    ? bars.find((bar) => bar.part === highestPart)
+    : bars.find((bar) => bar.key === selected && bar.value) || bars.find((bar) => bar.value === highest);
   const leadKey = lead.key;
   const focusedKey = root.contains(document.activeElement) ? document.activeElement.dataset.key : null;
 
@@ -64,25 +68,30 @@ function renderBarChart(root, { bars, selected, emptyText, onSelect }) {
   const slots = bars.map((bar, index) => {
     const height = `${(bar.value / max) * 100}%`;
     const isLead = bar.key === leadKey;
-    const slot = h("div", { class: "chart-slot", style: `--h:${height};--i:${index}` },
+    const [figure, rest] = describe(bar, highlight);
+    // Between many narrow bars, a centred label at either end would leave the plot.
+    const edge = bars.length <= 12 ? "" : index < 2 ? " at-start" : index > bars.length - 3 ? " at-end" : "";
+    const slot = h("div", { class: `chart-slot${edge}`, style: `--h:${height};--i:${index}` },
       bar.value
-        ? h("button", {
-            type: "button",
-            class: isLead ? "chart-bar is-lead" : "chart-bar",
+        ? h(onSelect ? "button" : "span", {
+            type: onSelect ? "button" : null,
+            role: onSelect ? null : "img",
+            class: isLead && !highlight ? "chart-bar is-lead" : "chart-bar",
             "data-key": bar.key,
-            "aria-label": `${bar.name}, ${formatMoney(bar.value)}, ${countEntries(bar.count)}`,
+            "aria-label": `${figure}, ${rest}`,
             "aria-pressed": selected ? String(bar.key === selected) : null,
             tabindex: isLead ? 0 : -1,
-            onclick: () => onSelect(bar.key),
-          }, h("i", { style: `height:${height}` }))
+            onclick: onSelect ? () => onSelect(bar.key) : null,
+          }, h("i", { style: `height:${height}` },
+            highlight && bar.part ? h("b", { style: `height:${(bar.part / bar.value) * 100}%` }) : null))
         : null,
-      isLead && bar.value ? h("span", { class: "chart-value", "aria-hidden": "true" }, formatNumber(bar.value)) : null,
+      isLead && bar.value && !highlight ? h("span", { class: "chart-value", "aria-hidden": "true" }, format(bar.value)) : null,
       bar.tick ? h("span", { class: "chart-tick", "aria-hidden": "true" }, bar.tick) : null
     );
-    const target = slot.querySelector("button");
+    const target = slot.querySelector(".chart-bar");
     if (target) {
       const showTip = () => {
-        placeTooltip(root, slot, tooltipFor(bar));
+        placeTooltip(root, slot, h("div", { class: "chart-tip", "aria-hidden": "true" }, h("b", {}, figure), rest));
         slot.parentElement.classList.add("has-tip");
       };
       const hideTip = () => {
@@ -103,10 +112,10 @@ function renderBarChart(root, { bars, selected, emptyText, onSelect }) {
     const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
     if (!direction) return;
     event.preventDefault();
-    const buttons = [...plot.querySelectorAll("button")];
-    const next = buttons[buttons.indexOf(document.activeElement) + direction];
+    const targets = [...plot.querySelectorAll(".chart-bar")];
+    const next = targets[targets.indexOf(document.activeElement) + direction];
     if (!next) return;
-    buttons.forEach((item) => item.setAttribute("tabindex", item === next ? 0 : -1));
+    targets.forEach((item) => item.setAttribute("tabindex", item === next ? 0 : -1));
     next.focus();
   });
 
@@ -118,18 +127,18 @@ function renderBarChart(root, { bars, selected, emptyText, onSelect }) {
   if (focusedKey) root.querySelector(`[data-key="${CSS.escape(focusedKey)}"]`)?.focus();
 }
 
-function categoryContent({ name, value }, highest) {
+function categoryContent({ name, value, note }, highest) {
   return [
-    h("span", { class: "truncate" }, name),
+    h("span", { class: "truncate" }, name, note ? h("span", { class: "category-note" }, note) : null),
     h("span", { class: "category-value" }, formatNumber(value)),
     h("span", { class: "category-track" }, h("i", { style: `width:${(value / highest) * 100}%` })),
   ];
 }
 
-/** totals: [{ name, value }], highest first */
+/** totals: [{ name, value, note }], highest first */
 function renderCategories(root, { totals, selected, onSelect }) {
   if (!totals.length) {
-    root.replaceChildren(h("li", { class: "chart-empty" }, "No categories yet"));
+    root.replaceChildren(h("li", { class: "chart-empty" }, "Nothing to compare yet"));
     return;
   }
 

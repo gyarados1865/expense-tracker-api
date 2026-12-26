@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Trends - ExpenseTracker</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css" />
+<!-- Runs before the body so the saved theme is set on the first paint -->
+<script src="/js/theme.js"></script>
+</head>
+<body>
+
+<header class="topbar" id="topbar" data-page="trends"></header>
+
+<main class="page">
+  <section aria-labelledby="pageTitle">
+    <div class="period">
+      <h1 id="pageTitle">Trends</h1>
+      <div class="period-controls">
+        <div class="segmented" role="group" aria-label="Period">
+          <button type="button" data-months="6" aria-pressed="true">6 months</button>
+          <button type="button" data-months="12" aria-pressed="false">12 months</button>
+          <button type="button" data-months="24" aria-pressed="false">24 months</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card empty" id="loadError" hidden></div>
+
+    <div class="overview-grid overview-even" id="content" hidden>
+      <div class="card panel panel-wide">
+        <div class="trend-head">
+          <div>
+            <p class="label" id="totalLabel">Spent</p>
+            <p class="account-figure"><span class="double-rule" id="total">Rs 0</span></p>
+            <p class="note" id="totalNote"></p>
+          </div>
+          <div class="trend-side">
+            <p class="legend" id="legend" hidden>
+              <span><i class="swatch swatch-lead"></i><span id="legendName"></span></span>
+              <span><i class="swatch"></i>Everything else</span>
+            </p>
+            <button type="button" class="btn btn-quiet" id="clearSelection" hidden>Show all spending</button>
+          </div>
+        </div>
+        <div class="chart" id="chart" role="group" aria-label="Spending by month"></div>
+      </div>
+
+      <div class="card panel">
+        <h2 id="categoriesTitle">By category</h2>
+        <ul class="categories" id="categories" aria-labelledby="categoriesTitle"></ul>
+      </div>
+      <div class="card panel">
+        <h2 id="methodsTitle">By payment method</h2>
+        <ul class="categories" id="methods" aria-labelledby="methodsTitle"></ul>
+      </div>
+
+      <div class="card panel panel-wide">
+        <h2 id="tableTitle">Month by month</h2>
+        <table class="figures" aria-labelledby="tableTitle">
+          <thead>
+            <tr>
+              <th scope="col">Month</th>
+              <th scope="col">Entries</th>
+              <th scope="col" class="col-change">Against the month before</th>
+              <th scope="col" class="col-number">Spent</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="/js/format.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/js/shell.js"></script>
+<script src="/js/charts.js"></script>
+<script src="/js/trends.js"></script>
+</body>
+</html>

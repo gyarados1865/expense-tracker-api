@@ -106,6 +106,7 @@ h2:focus { outline: none; }
 }
 
 .icon {
+  display: block;
   flex: none;
   width: 16px;
   height: 16px;
@@ -446,6 +447,11 @@ select.control option { background: var(--surface); color: var(--text); }
   transform-origin: bottom;
 }
 .chart-bar.is-lead i { background: var(--accent); }
+/* The chosen part of a bar, with a gap between it and the rest. */
+.chart-bar i { display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+.chart-bar b { flex: none; min-height: 4px; border-top: 2px solid var(--surface); background: var(--accent); }
+.chart-bar b[style="height:100%"] { border-top: 0; }
+span.chart-bar { cursor: default; }
 .chart.is-entering .chart-bar i {
   animation: grow 460ms var(--ease) both;
   animation-delay: calc(var(--i) * 8ms);
@@ -465,8 +471,8 @@ select.control option { background: var(--surface); color: var(--text); }
   white-space: nowrap;
   pointer-events: none;
 }
-.chart-slot:first-child .chart-value, .chart-slot:nth-child(2) .chart-value { left: 0; transform: none; }
-.chart-slot:nth-last-child(-n + 2) .chart-value { right: 0; left: auto; transform: none; }
+.at-start .chart-value { left: 0; transform: none; }
+.at-end .chart-value { right: 0; left: auto; transform: none; }
 .chart-tick {
   position: absolute;
   top: calc(100% + 8px);
@@ -511,10 +517,56 @@ button.category { cursor: pointer; transition: background-color var(--fast) var(
 button.category:hover, .category[aria-pressed="true"] { background: var(--raised); }
 .category[aria-pressed="true"] { font-weight: 500; }
 .category-value { font-variant-numeric: tabular-nums; }
+.category-note { margin-left: 8px; color: var(--text-3); font-size: 13px; font-weight: 400; }
 .category-track { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--raised); }
 .category:hover .category-track, .category[aria-pressed="true"] .category-track { background: var(--line-strong); }
 .category-track i { display: block; height: 100%; border-radius: 2px; background: var(--bar); }
 .category.is-rest { color: var(--text-3); }
+
+/* ============ TRENDS AND ADMIN OVERVIEW ============ */
+.overview-even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.panel-wide { grid-column: 1 / -1; }
+/* The chosen row matches the coloured part of the chart above it. */
+.overview-even .category[aria-pressed="true"] .category-track i { background: var(--accent); }
+.panel-head, .trend-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.trend-head { align-items: flex-start; }
+.trend-head .account-figure { margin-bottom: 12px; }
+.trend-side { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 36px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--text-2); font-size: 13px; }
+.legend > span { display: flex; align-items: center; gap: 8px; }
+.swatch { flex: none; width: 12px; height: 12px; border-radius: 3px; background: var(--bar); }
+.swatch-lead { background: var(--accent); }
+
+.figures { width: 100%; margin-top: 12px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.figures th, .figures td { height: 44px; padding: 0 16px 0 0; font-weight: 400; text-align: left; }
+.figures thead th { height: 32px; color: var(--text-3); font-size: 13px; }
+.figures tbody tr { border-top: 1px solid var(--line); }
+.figures a { color: inherit; text-decoration: none; }
+.figures a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.figures td { color: var(--text-2); }
+.figures .col-number { padding-right: 0; text-align: right; }
+.figures td.col-number { color: var(--text); font-weight: 500; }
+
+.newest { margin: 12px 0 0; padding: 0; list-style: none; }
+.newest li { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; }
+.newest li + li { border-top: 1px solid var(--line); }
+.newest .quiet { flex: none; font-size: 13px; }
+.panel-link { margin-top: auto; padding-top: 16px; }
+.brand-area { padding-left: 8px; border-left: 1px solid var(--line-strong); color: var(--text-3); font-size: 14px; font-weight: 400; }
+
+/* ============ ACCOUNT ============ */
+.settings { display: grid; gap: 16px; max-width: 880px; }
+.setting { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px 24px; padding: 24px; }
+.setting h2 { font-size: 16px; line-height: 24px; }
+.setting .btn-wide { justify-self: start; width: auto; height: 40px; padding: 0 16px; }
+.setting a.btn { color: inherit; text-decoration: none; }
+/* Leaves no gap while empty, but stays there for screen readers. */
+.setting .note:empty { position: absolute; }
+.facts { display: grid; margin: 0; }
+.facts > div { display: flex; justify-content: space-between; gap: 24px; padding: 10px 0; }
+.facts > div + div { border-top: 1px solid var(--line); }
+.facts dt { flex: none; color: var(--text-2); }
+.facts dd { min-width: 0; overflow-wrap: anywhere; text-align: right; font-variant-numeric: tabular-nums; }
 
 /* ============ FILTERS ============ */
 .filters {
@@ -579,6 +631,22 @@ button.category:hover, .category[aria-pressed="true"] { background: var(--raised
 .row-actions [data-action="delete"]:hover { color: var(--danger-text); }
 
 .ledger tfoot { border-top: 1px solid var(--line-strong); }
+
+/* The users table is a ledger whose rows are people. */
+.people th, .people tbody td { height: 64px; }
+.people thead th { height: 40px; }
+.people .col-title { padding-left: 24px; }
+.people tbody tr + tr th { border-top: 1px solid var(--line); }
+.people tbody tr:hover th { background: var(--raised); }
+.people .col-category, .people .col-payment, .people .col-active { width: 136px; }
+.people .col-actions { width: 64px; }
+.people tbody .col-title { font-weight: 400; }
+.person-name, .person-email, .person-entries { display: block; }
+.person-name { font-weight: 500; }
+.person-email, .person-entries { color: var(--text-3); font-size: 13px; font-weight: 400; }
+.people .col-active { color: var(--text-2); }
+.people thead .col-active { color: var(--text-3); }
+.people .is-blocked { color: var(--danger-text) !important; }
 .ledger tfoot th, .ledger tfoot td { height: 64px; }
 .ledger .total-label { padding-left: 24px; color: var(--text-2); }
 .ledger tfoot .col-amount { font-size: 16px; }
@@ -749,7 +817,9 @@ button.category:hover, .category[aria-pressed="true"] { background: var(--raised
 /* ============ SMALLER SCREENS ============ */
 @media (max-width: 960px) {
   .overview-grid { grid-template-columns: minmax(0, 1fr); }
+  .overview-even { grid-template-columns: minmax(0, 1fr); }
   .ledger .col-date { width: 144px; }
+  .people .col-category, .people .col-payment, .people .col-active { width: 112px; }
   .ledger .col-category, .ledger .col-payment { width: 120px; }
   .ledger .col-amount { width: 128px; }
 }
@@ -826,6 +896,17 @@ button.category:hover, .category[aria-pressed="true"] { background: var(--raised
   .ledger tfoot tr { padding: 16px 8px 16px 16px; }
   .ledger .total-label { grid-area: title; }
   .ledger tfoot .col-actions { display: none; }
+
+  .people tr { padding-top: 12px; }
+  .people tbody th, .people tbody td { height: auto; }
+  .people tbody tr:hover th { background: none; }
+  .trend-side .btn-quiet { margin-left: -12px; }
+  .people .col-active { display: none; }
+  .people .col-amount { align-self: start; text-align: right; }
+  .people .col-title { align-self: start; }
+  .setting { grid-template-columns: minmax(0, 1fr); padding: 20px; }
+  .figures .col-change { display: none; }
+  .category-note { display: block; margin-left: 0; }
 
   .log-card { padding: 12px 16px; }
   .log td { padding-right: 16px; }

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin overview - ExpenseTracker</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css" />
+<!-- Runs before the body so the saved theme is set on the first paint -->
+<script src="/js/theme.js"></script>
+</head>
+<body>
+
+<header class="topbar" id="topbar" data-page="overview" data-area="admin"></header>
+
+<main class="page">
+  <section aria-labelledby="pageTitle">
+    <div class="period">
+      <h1 id="pageTitle">Overview</h1>
+      <div class="period-controls">
+        <div class="segmented" role="group" aria-label="Period">
+          <button type="button" data-months="6" aria-pressed="true">6 months</button>
+          <button type="button" data-months="12" aria-pressed="false">12 months</button>
+          <button type="button" data-months="24" aria-pressed="false">24 months</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card empty" id="loadError" hidden></div>
+
+    <div class="overview-grid" id="content" hidden>
+      <div class="card account">
+        <div class="account-text">
+          <p class="label">Users</p>
+          <p class="account-figure"><span class="double-rule" id="users">0</span></p>
+          <p class="note" id="usersNote"></p>
+        </div>
+        <div class="khata" id="khata"></div>
+      </div>
+
+      <dl class="card account-lines">
+        <div><dt>New this month</dt><dd id="newUsers">0</dd></div>
+        <div><dt>Active this month</dt><dd id="activeUsers">0</dd></div>
+        <div><dt>Entries, all time</dt><dd id="entries">0</dd></div>
+        <div><dt>Recorded, all time</dt><dd id="amount">Rs 0</dd></div>
+      </dl>
+
+      <div class="card panel">
+        <div class="panel-head">
+          <h2 id="chartTitle">Sign-ups by month</h2>
+          <div class="segmented" role="group" aria-label="Measure">
+            <button type="button" data-measure="signups" aria-pressed="true">Sign-ups</button>
+            <button type="button" data-measure="active" aria-pressed="false">Active</button>
+            <button type="button" data-measure="entries" aria-pressed="false">Entries</button>
+            <button type="button" data-measure="amount" aria-pressed="false">Money</button>
+          </div>
+        </div>
+        <div class="chart" id="chart" role="group" aria-labelledby="chartTitle"></div>
+      </div>
+
+      <div class="card panel">
+        <h2 id="newestTitle">Newest accounts</h2>
+        <ul class="newest" id="newest" aria-labelledby="newestTitle"></ul>
+        <p class="panel-link"><a class="link" href="/admin/users">All users</a></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    A user counts as active in a month when they added an entry in it. Admins never see single entries.
+  </footer>
+</main>
+
+<script src="/js/format.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/khata.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/js/shell.js"></script>
+<script src="/js/charts.js"></script>
+<script src="/js/admin-overview.js"></script>
+</body>
+</html>
