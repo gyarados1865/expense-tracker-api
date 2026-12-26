@@ -1,9 +1,8 @@
 const path = require("path");
 const express = require("express");
 const cors = require("cors");
-const { toNodeHandler } = require("better-auth/node");
 const env = require("./config/env");
-const { auth, googleEnabled } = require("./lib/auth");
+const { handleAuth, googleEnabled } = require("./lib/auth");
 const { canSendMail } = require("./lib/mailer");
 const { requireUser, requireAdmin } = require("./middleware/requireUser");
 const rejectNullCharacters = require("./middleware/rejectNullCharacters");
@@ -15,7 +14,7 @@ const app = express();
 app.disable("x-powered-by");
 
 // Sign-in routes read the raw request, so they come before express.json().
-app.all("/api/auth/*splat", toNodeHandler(auth));
+app.all("/api/auth/*splat", handleAuth);
 
 app.use(cors());
 app.use(express.json());

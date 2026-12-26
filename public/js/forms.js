@@ -25,6 +25,7 @@ const ERROR_TEXT = {
   PASSWORD_TOO_LONG: ["password", `Use at most ${AccountRules.PASSWORD_MAX} characters`],
   USER_NOT_FOUND: ["otp", "That code isn't right"],
   INVALID_PASSWORD: ["currentPassword", "This isn't your current password"],
+  MAIL_NOT_SENT: [null, "We couldn't send the email. Try again in a few minutes"],
 };
 
 async function authRequest(path, body, method = "POST") {
@@ -47,7 +48,8 @@ async function authRequest(path, body, method = "POST") {
   }
   const [field, message] = ERROR_TEXT[data.code] || [data.field, data.message];
   // A 5xx message can describe the server's insides, so it isn't shown.
-  const shown = response.status >= 500 ? "Something went wrong on our side. Try again in a moment" : message;
+  const isInternal = response.status >= 500 && !ERROR_TEXT[data.code];
+  const shown = isInternal ? "Something went wrong on our side. Try again in a moment" : message;
   throw new SignInError(shown || "That didn't work. Try again", { code: data.code, field });
 }
 
