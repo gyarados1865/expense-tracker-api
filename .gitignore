@@ -3,3 +3,4 @@ npm-debug.log*
 .env
 .vercel
 data/local-db/
+.env.local
