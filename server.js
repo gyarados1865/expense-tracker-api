@@ -6,6 +6,7 @@ const { canSendMail } = require("./lib/mailer");
 const { requireUser, requireAdmin } = require("./middleware/requireUser");
 const rejectNullCharacters = require("./middleware/rejectNullCharacters");
 const adminRoutes = require("./routes/admin");
+const budgetRoutes = require("./routes/budget");
 const expensesRoutes = require("./routes/expenses");
 const errorHandler = require("./middleware/errorHandler");
 
@@ -45,6 +46,7 @@ app.get("/api/me", requireUser, (req, res) => {
 });
 
 app.use("/api/admin", requireUser, requireAdmin, adminRoutes);
+app.use("/api/budget", requireUser, budgetRoutes);
 app.use("/api", requireUser, expensesRoutes);
 
 // Must stay after every route so it receives their errors.

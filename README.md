@@ -118,6 +118,8 @@ Every request except the first two needs a signed-in user, and only ever reads o
 | GET | `/api/expenses/payment/:method` | Expenses paid one way |
 | GET | `/api/expenses/date/:date` | Expenses on a day |
 | GET | `/api/expenses/search/:title` | Expenses whose title contains the text |
+| GET | `/api/budget` | Your monthly budget, or null |
+| PUT | `/api/budget` | Sets it, or removes it with null |
 | GET | `/api/admin/users` | Admins: users and their totals |
 | PATCH | `/api/admin/users/:id` | Admins: change a role, or block |
 | GET | `/api/admin/activity` | Admins: sign-ups and activity by month |
