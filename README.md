@@ -1,135 +1,128 @@
+# ExpenseTracker
 
-# Expense Tracker API
+An expense tracker drawn like a khata, the red account book. It has a website, a mobile app and a REST API, and every user has their own account.
 
-A backend-first expense tracker API built with Node.js and Express. The project focuses on building a clean REST API for managing expenses, while the small frontend under the `public` folder is only a lightweight demo interface for visual interaction.
+![The book: this month's total, spending by day and by category](docs/book.png)
 
-## Overview
+## What it does
 
-Expense Tracker API is a practical backend project for handling personal or small-business expense records. It provides a set of REST endpoints for creating, reading, updating, deleting, filtering, and summarizing expenses.
+- **Book.** Add, edit, delete and search expenses, month by month or all time.
+- **Trends.** Spending over 6, 12 or 24 months, by category and by payment method.
+- **Accounts.** Sign up with an email and password, a one-time code or Google. New users don't wait for approval.
+- **Admin area.** Sign-ups, activity and totals, and tools to make someone an admin or block them. Admins see each user's totals, never their entries.
+- **Light and dark themes** on the website and in the app.
 
-## Features
+| Trends, dark | Admin, users |
+| --- | --- |
+| ![Trends in the dark theme](docs/trends.png) | ![The admin list of users](docs/admin.png) |
 
-- Create, view, update, and delete expenses
-- Search expenses by title
-- Filter expenses by category, payment method, and date
-- View expense summaries with totals and averages
-- Validate incoming request data
-- Persist expenses in a JSON file
-- Expose a clean API that can be consumed by frontend apps or other services
+The mobile app has the same book, trends, account and themes. The admin area is on the website only.
 
-## Functionalities
+![The mobile app: book, trends and the dark theme](docs/app.png)
 
-The application supports the following actions:
+## Run it on your computer
 
-- Add a new expense with title, amount, category, payment method, and date
-- Retrieve all expenses or a single expense by ID
-- Filter expenses by category, payment method, or date
-- Search expenses by title keyword
-- Update existing expense records
-- Delete expense records
-- Get a summary of total spending, transaction count, highest expense, and average expense
+You need Node.js 24.
 
-## Tech Stack
-
-- Node.js
-- Express.js
-- CORS
-- JSON file-based storage
-- Lightweight HTML/CSS/JavaScript frontend demo
-
-## Project Structure
-```
-
-expense-tracker-api/
-├── config/
-│   └── constants.js
-├── controllers/
-│   └── expenseController.js
-├── data/
-│   └── expenses.json
-├── middleware/
-│   └── validateExpense.js
-├── models/
-│   └── expenseModel.js
-├── public/
-│   ├── index.html
-│   ├── css/
-│   └── js/
-├── routes/
-│   └── expenses.js
-├── server.js
-├── package.json
-└── README.md
-```
-
-## What Each Folder Does
-
-- **config/** — Stores shared configuration values.
-- **controllers/** — Handles request logic and sends responses.
-- **data/** — Contains the JSON file used to store expense data persistently.
-- **middleware/** — Contains validation logic for incoming requests.
-- **models/** — Manages data access and persistence operations.
-- **public/** — Contains a small frontend demo for interacting with the API.
-- **routes/** — Defines the API routes and connects them to controllers.
-- **server.js** — Starts the Express server and mounts the API routes.
-
-## Installation
-
-1. Clone the repository.
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Start the server:
-   ```bash
-   npm start
-   ```
-4. Open the app in your browser:
-   ```
-   http://localhost:3000
-   ```
-
-For development with auto-reload:
 ```bash
-npm run dev
+npm install
+npm start
 ```
 
-## API Endpoints
+Open http://localhost:3000. Nothing else is needed: without any settings, the app keeps its own Postgres database in `data/local-db` and prints sign-in codes in the terminal instead of emailing them.
 
-Base URL:
-```
-http://localhost:3000/api
+`npm run dev` does the same and restarts when the server's code changes.
+
+To make yourself an admin, copy `.env.example` to `.env`, set `ADMIN_EMAIL` to your address, restart, and sign up with that address.
+
+### Bring over expenses from the old version
+
+The first version kept its expenses in `data/expenses.json`. Once you have an account, copy them into it:
+
+```bash
+npm run import -- you@example.com
 ```
 
-| Method | Endpoint | Description |
+Running it twice doesn't add them twice.
+
+## Settings
+
+All of them are optional on your own computer. A live site needs the first two.
+
+| Setting | What it is for |
+| --- | --- |
+| `DATABASE_URL` | Neon (or any Postgres) connection string |
+| `BETTER_AUTH_SECRET` | Signs the login cookies. At least 32 characters |
+| `ADMIN_EMAIL` | The account with this confirmed address is an admin |
+| `GMAIL_USER`, `GMAIL_APP_PASSWORD` | Sends the one-time codes |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in. The button is hidden without them |
+
+## Put it online
+
+The website and API run on Vercel with a Neon database.
+
+1. Import the repository in Vercel.
+2. In the project's **Storage** tab, add **Neon**. This sets `DATABASE_URL`.
+3. Under **Settings → Environment Variables**, add `BETTER_AUTH_SECRET`, `ADMIN_EMAIL`, `GMAIL_USER` and `GMAIL_APP_PASSWORD`.
+4. Redeploy. Each deployment creates or updates the database tables first.
+
+For Google sign-in, create an OAuth client of the type "Web application" with this redirect address, then add its ID and secret to the same settings:
+
+```
+https://YOUR-SITE/api/auth/callback/google
+```
+
+## Mobile app
+
+The app is in `mobile/` and is built with Expo. It talks to the live site unless you tell it otherwise.
+
+```bash
+cd mobile
+npm install
+npm start
+```
+
+To use a server on your own computer, start the app with its network address, for example `EXPO_PUBLIC_API_URL=http://192.168.1.5:3000`.
+
+These two publish it. The first makes an Android file (APK) that people can install. The second sends new code to phones that already have it.
+
+```bash
+npx eas-cli build --platform android --profile preview
+npx eas-cli update --channel preview --environment preview --message "What changed"
+```
+
+On Windows, `npx` fails if a parent folder has `&` in its name. Install the tool with `npm install --global eas-cli` and run `eas` instead of `npx eas-cli`.
+
+## API
+
+Every request except the first two needs a signed-in user, and only ever reads or changes that user's expenses.
+
+| Method | Address | What it does |
 | --- | --- | --- |
-| GET | `/api` | Health check |
-| GET | `/api/expenses` | Get all expenses |
-| GET | `/api/expenses/:id` | Get one expense by ID |
-| POST | `/api/expenses` | Create a new expense |
-| PUT | `/api/expenses/:id` | Update an expense |
-| DELETE | `/api/expenses/:id` | Delete an expense |
-| GET | `/api/expenses/category/:category` | Filter expenses by category |
-| GET | `/api/expenses/payment/:method` | Filter expenses by payment method |
-| GET | `/api/expenses/date/:date` | Filter expenses by date |
-| GET | `/api/expenses/search/:title` | Search expenses by title |
-| GET | `/api/expenses/summary` | Get expense summary statistics |
+| GET | `/api` | Says that the API is running |
+| GET | `/api/sign-in-options` | Which ways to sign in are set up |
+| GET | `/api/me` | The signed-in user |
+| GET | `/api/expenses` | All expenses |
+| POST | `/api/expenses` | Adds one |
+| GET | `/api/expenses/:id` | One expense |
+| PUT | `/api/expenses/:id` | Replaces one |
+| DELETE | `/api/expenses/:id` | Deletes one |
+| GET | `/api/expenses/summary` | Total, count, highest and average |
+| GET | `/api/expenses/trends` | Totals by month, category and payment method |
+| GET | `/api/expenses/category/:category` | Expenses in a category |
+| GET | `/api/expenses/payment/:method` | Expenses paid one way |
+| GET | `/api/expenses/date/:date` | Expenses on a day |
+| GET | `/api/expenses/search/:title` | Expenses whose title contains the text |
+| GET | `/api/admin/users` | Admins: users and their totals |
+| PATCH | `/api/admin/users/:id` | Admins: change a role, or block |
+| GET | `/api/admin/activity` | Admins: sign-ups and activity by month |
 
-## Example Request
+Signing in and out is handled by [Better Auth](https://better-auth.com) under `/api/auth`.
 
-Create an expense:
-
-```bash
-curl -X POST http://localhost:3000/api/expenses \
-  -H "Content-Type: application/json" \
-  -d '{"title":"Groceries","amount":2500,"category":"Food","paymentMethod":"Cash","date":"2026-07-22"}'
-```
-
-## Example Response
+An expense looks like this. `paymentMethod` is one of Cash, Card, Bank Transfer or Online.
 
 ```json
 {
-  "id": "1784400889073",
   "title": "Groceries",
   "amount": 2500,
   "category": "Food",
@@ -138,6 +131,20 @@ curl -X POST http://localhost:3000/api/expenses \
 }
 ```
 
+## Where things are
+
+| Folder | What is in it |
+| --- | --- |
+| `public/` | The website: plain HTML, CSS and JavaScript, with no build step |
+| `mobile/` | The Expo app |
+| `routes/`, `controllers/`, `models/` | The API, from address to database |
+| `middleware/` | Checks that run before the API: sign-in, admin rights and valid data |
+| `lib/` | Sign-in, email and roles |
+| `db/`, `scripts/` | The database connection, its tables and the import |
+| `config/` | Settings and shared limits |
+
+`public/js/account-rules.js` holds the rules for names, emails and passwords. The website, the server and the app all use that one file.
+
 ## License
 
-This project is licensed under the ISC License.
+ISC
