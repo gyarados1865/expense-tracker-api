@@ -635,8 +635,9 @@ async function handleLedgerClick(event) {
 // ------------------------------------------------------------ wiring
 
 async function init() {
-  const addBtn = h("button", { class: "btn btn-primary", id: "addBtn", type: "button", onclick: () => openExpenseDialog() },
-    icon("plus"), "Add expense");
+  const addBtn = h("button", {
+    class: "btn btn-primary", id: "addBtn", type: "button", "aria-label": "Add expense", onclick: () => openExpenseDialog(),
+  }, icon("plus"), h("span", {}, "Add", h("span", { class: "hide-on-phone" }, " expense")));
   await showTopbar(addBtn);
 
   el.prevMonthBtn.addEventListener("click", () => setPeriod("month", shiftMonth(state.monthKey, -1)));

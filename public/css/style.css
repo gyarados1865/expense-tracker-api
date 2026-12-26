@@ -904,6 +904,11 @@ button.category:hover, .category[aria-pressed="true"] { background: var(--raised
   .toast { max-width: none; }
 }
 
+/* Keeps the logo, theme, add and account buttons on one line. */
+@media (max-width: 420px) {
+  .hide-on-phone { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after, ::view-transition-old(root), ::view-transition-new(root) {
