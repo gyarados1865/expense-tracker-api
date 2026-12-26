@@ -39,7 +39,10 @@
     if (!value) return "Choose a password";
     if (value.length < PASSWORD_MIN) return `Use at least ${PASSWORD_MIN} characters`;
     if (value.length > PASSWORD_MAX) return `Use at most ${PASSWORD_MAX} characters`;
-    if (!/\p{L}/u.test(value) || !/\d/.test(value)) return "Include at least one letter and one number";
+    // Anything outside the ASCII digits, spaces and symbols counts as a letter, so
+    // Urdu works too. \p{L} would say it better, but phones can't all read it.
+    const hasLetter = /[^\x00-\x40\x5b-\x60\x7b-\x7f]/.test(value);
+    if (!hasLetter || !/\d/.test(value)) return "Include at least one letter and one number";
     const lower = value.toLowerCase();
     if (COMMON_PASSWORDS.includes(lower)) return "This password is too easy to guess";
     const address = text(email).trim().toLowerCase();
